@@ -1,0 +1,231 @@
+name: Release
+
+permissions:
+  contents: write
+  pull-requests: read
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release-preflight:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16
+        env:
+          POSTGRES_USER: libre
+          POSTGRES_PASSWORD: libre-ci-password
+          POSTGRES_DB: libre_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U libre -d libre_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+      redis:
+        image: redis:7.4.5-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.22'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm run install:all
+
+      - name: Start MinIO storage fixture
+        run: |
+          docker run --detach --name libre-ci-minio \
+            --publish 9000:9000 \
+            --env MINIO_ROOT_USER=libreminio \
+            --env MINIO_ROOT_PASSWORD=libre-ci-minio-password \
+            cgr.dev/chainguard/minio@sha256:bd014394a80898e68c149f2311fdf8d5a2c2f3bb2c33b9327ae6d02b4b065ae1 server /data
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:9000/minio/health/live >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs libre-ci-minio
+          exit 1
+
+      - name: Run release preflight
+        run: npm run release:check
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TEST_POSTGRES_URL: postgresql://libre:libre-ci-password@127.0.0.1:5432/libre_test
+          TEST_REDIS_URL: redis://127.0.0.1:6379/0
+          TEST_S3_ENDPOINT: http://127.0.0.1:9000
+          TEST_S3_BUCKET: libre-ci-storage
+          TEST_S3_REGION: us-east-1
+          TEST_S3_ACCESS_KEY_ID: libreminio
+          TEST_S3_SECRET_ACCESS_KEY: libre-ci-minio-password
+          TEST_STORAGE_ENCRYPTION_KEY: '9191919191919191919191919191919191919191919191919191919191919191'
+          TEST_TEAM_PLATFORM: '1'
+
+      - name: Run three-replica team platform drill
+        run: npm run test:team-platform
+        env:
+          TEST_TEAM_PLATFORM: '1'
+
+  # Create the GitHub release. Desktop installers are built by the
+  # libre-webui-desktop repository, which this workflow dispatches below;
+  # that build uploads its artifacts onto this release.
+  create-release:
+    needs: release-preflight
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.22'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm run install:all
+
+      - name: Resolve release version
+        id: release_version
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Generate release notes
+        id: release_notes
+        run: |
+          VERSION="${{ steps.release_version.outputs.version }}"
+          CHANGELOG_SECTION=$(awk "/^## \[$VERSION\]/{flag=1; next} /^## \[/{flag=0} flag" CHANGELOG.md)
+          echo "notes<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGELOG_SECTION" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ steps.release_version.outputs.version }}
+          name: Release v${{ steps.release_version.outputs.version }}
+          body: ${{ steps.release_notes.outputs.notes }}
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Mirror release to Forgejo
+        run: >-
+          node scripts/mirror-forgejo-releases.mjs
+          --tag "v${{ steps.release_version.outputs.version }}"
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Docker images
+        run: |
+          docker build -t libre-webui:${{ steps.release_version.outputs.version }} .
+          docker build -t libre-webui:latest .
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # Hand desktop packaging to libre-webui-desktop. The dispatch needs a
+  # token that can reach that repository; without one the step reports and
+  # the desktop build is started by hand (gh workflow run in that repo).
+  dispatch-desktop-build:
+    needs: create-release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger the desktop installer build
+        env:
+          DISPATCH_TOKEN: ${{ secrets.DESKTOP_DISPATCH_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "::warning::DESKTOP_DISPATCH_TOKEN is not set; start the desktop build manually for $TAG."
+            exit 0
+          fi
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/libre-webui/libre-webui-desktop/dispatches \
+            -d "{\"event_type\":\"release\",\"client_payload\":{\"tag\":\"$TAG\"}}"
+          echo "Dispatched desktop build for $TAG."
+
+  # Hand Linux packaging (deb + PKGBUILD bump) to linux-packages. Same
+  # contract as the desktop dispatch: no token, no dispatch, manual start.
+  dispatch-linux-packages:
+    needs: create-release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger the Linux package build
+        env:
+          DISPATCH_TOKEN: ${{ secrets.LINUX_PACKAGES_DISPATCH_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "::warning::LINUX_PACKAGES_DISPATCH_TOKEN is not set; start the Linux package build manually for $TAG."
+            exit 0
+          fi
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/libre-webui/linux-packages/dispatches \
+            -d "{\"event_type\":\"libre-webui-release\",\"client_payload\":{\"tag\":\"$TAG\"}}"
+          echo "Dispatched Linux package build for $TAG."
+
+  # The iOS client is native and does not bundle the frontend, so this
+  # dispatch is informational: it lets libre-webui-ios validate against the
+  # new release. App Store submissions happen on that repository's own tags.
+  dispatch-ios-build:
+    needs: create-release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Notify the iOS repository
+        env:
+          DISPATCH_TOKEN: ${{ secrets.IOS_DISPATCH_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "::notice::IOS_DISPATCH_TOKEN is not set; skipping the iOS dispatch."
+            exit 0
+          fi
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/libre-webui/libre-webui-ios/dispatches \
+            -d "{\"event_type\":\"release\",\"client_payload\":{\"tag\":\"$TAG\"}}"
+          echo "Dispatched iOS validation for $TAG."

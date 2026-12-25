@@ -1,0 +1,273 @@
+name: Format & Lint
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+jobs:
+  format-and-lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.22'
+          cache: 'npm'
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install workspace dependencies
+        run: npm run install:all
+
+      - name: Check Prettier formatting
+        run: npm run format:check
+
+      - name: Run ESLint (Frontend)
+        run: npm run lint:frontend
+
+      - name: Run ESLint (Backend)
+        run: npm run lint:backend
+
+      - name: TypeScript type checking (Frontend)
+        run: cd frontend && npm run type-check
+
+      - name: TypeScript type checking (Backend)
+        run: cd backend && npm run type-check
+
+  package-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16
+        env:
+          POSTGRES_USER: libre
+          POSTGRES_PASSWORD: libre-ci-password
+          POSTGRES_DB: libre_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U libre -d libre_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+      redis:
+        image: redis:7.4.5-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.22'
+          cache: 'npm'
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install workspace dependencies
+        run: npm run install:all
+
+      - name: Start MinIO storage fixture
+        run: |
+          docker run --detach --name libre-ci-minio \
+            --publish 9000:9000 \
+            --env MINIO_ROOT_USER=libreminio \
+            --env MINIO_ROOT_PASSWORD=libre-ci-minio-password \
+            cgr.dev/chainguard/minio@sha256:bd014394a80898e68c149f2311fdf8d5a2c2f3bb2c33b9327ae6d02b4b065ae1 server /data
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:9000/minio/health/live >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs libre-ci-minio
+          exit 1
+
+      - name: Run package tests
+        run: npm run test:package
+        env:
+          TEST_POSTGRES_URL: postgresql://libre:libre-ci-password@127.0.0.1:5432/libre_test
+          TEST_REDIS_URL: redis://127.0.0.1:6379/0
+          TEST_S3_ENDPOINT: http://127.0.0.1:9000
+          TEST_S3_BUCKET: libre-ci-storage
+          TEST_S3_REGION: us-east-1
+          TEST_S3_ACCESS_KEY_ID: libreminio
+          TEST_S3_SECRET_ACCESS_KEY: libre-ci-minio-password
+          TEST_STORAGE_ENCRYPTION_KEY: '9191919191919191919191919191919191919191919191919191919191919191'
+          TEST_TEAM_PLATFORM: '1'
+
+      - name: Run three-replica team platform drill
+        run: npm run test:team-platform
+        env:
+          TEST_TEAM_PLATFORM: '1'
+
+      - name: Pack the tested application for native installation checks
+        run: |
+          mkdir -p native-package
+          npm pack --ignore-scripts --pack-destination native-package
+
+      - name: Upload the native installation candidate
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-package
+          path: native-package/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  native-package-install:
+    needs: package-tests
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22.22', '24']
+    steps:
+      - name: Checkout installation smoke test
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Download the tested application
+        uses: actions/download-artifact@v8
+        with:
+          name: native-package
+          path: native-package
+
+      - name: Install production dependencies and verify persistent startup
+        run: npm run test:package-install -- native-package
+
+  work-computer-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.22'
+          cache: 'npm'
+
+      - name: Install dependencies and build the backend
+        run: |
+          npm ci
+          npm run build:backend
+
+      - name: Build the Work Computer fixture from the runtime base
+        run: |
+          node --input-type=module <<'NODE'
+          import { spawnSync } from 'node:child_process';
+          import { WORK_RUNTIME_DEFAULTS } from './backend/dist/services/workRuntimeShared.js';
+          const result = spawnSync('docker', [
+            'build', '--build-arg', `WORK_BASE_IMAGE=${WORK_RUNTIME_DEFAULTS.image}`,
+            '-t', 'libre-work-computer:ci', 'deploy/work-computer',
+          ], { stdio: 'inherit' });
+          if (result.error) throw result.error;
+          process.exit(result.status ?? 1);
+          NODE
+
+      - name: Run the required live GUI regression
+        run: npm run test:work-computer
+        env:
+          TEST_WORK_COMPUTER: '1'
+          WORK_COMPUTER_TEST_IMAGE: libre-work-computer:ci
+
+  browser-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.22'
+          cache: 'npm'
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install workspace dependencies
+        run: npm run install:all
+
+      - name: Install browser engines
+        run: cd frontend && npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run browser end-to-end tests
+        run: npm run test:e2e -- --project=${{ matrix.browser }}
+
+      - name: Upload browser test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results-${{ matrix.browser }}
+          path: frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # auto-format:
+  #   runs-on: ubuntu-latest
+  #   if: github.event_name == 'push' && contains(github.ref, 'refs/heads/main')
+  #   needs: [detect-changes, format-and-lint]
+  #
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v7
+  #       with:
+  #         token: ${{ secrets.GITHUB_TOKEN }}
+  #
+  #     - name: Setup Node.js
+  #       uses: actions/setup-node@v6
+  #       with:
+  #         node-version: '22.22'
+  #         cache: 'npm'
+  #
+  #     - name: Install root dependencies
+  #       run: npm ci
+  #
+  #     - name: Install workspace dependencies
+  #       run: npm run install:all
+  #
+  #     - name: Auto-format with Prettier
+  #       run: npm run format
+  #
+  #     - name: Auto-fix ESLint issues
+  #       run: npm run lint:fix
+  #
+  #     - name: Commit formatting changes
+  #       run: |
+  #         git config --local user.email "action@github.com"
+  #         git config --local user.name "GitHub Action"
+  #         git add .
+  #         git diff --staged --quiet || git commit -m "Auto-format code [skip ci]"
+  #         git push

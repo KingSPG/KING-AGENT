@@ -1,0 +1,5600 @@
+{
+  "schemaVersion": 3,
+  "scope": {
+    "uiSource": "frontend/src/App.tsx",
+    "backendSource": "backend/src/index.ts",
+    "excludedUiRoutes": ["/*", "*"],
+    "providerContract": "scripts/capability-contracts.json",
+    "backendRouteDirectory": "backend/src/routes",
+    "websocketSource": "backend/src/websocketServer.ts"
+  },
+  "capabilities": [
+    {
+      "id": "home",
+      "title": "Home",
+      "uiRoutes": ["/"],
+      "documentation": [
+        {
+          "file": "docs/00-README.md",
+          "patterns": ["Start on your own infrastructure"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "frontend/e2e/welcome-prompts.spec.ts",
+          "runner": "test:e2e",
+          "name": "new chats rotate through distinct creator prompts",
+          "behaviorPatterns": [
+            "page\\.goto\\('/chat'\\)",
+            "What should we make\\?"
+          ]
+        }
+      ],
+      "backendRoutes": [],
+      "contractSurfaces": {
+        "schemas": {
+          "notApplicable": "The Home page is a navigation and composition surface with no independent request or response payload."
+        },
+        "manifests": {
+          "notApplicable": "The Home page is built into the application and is not installed or discovered through a manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "frontend/src/utils/welcomePrompts.ts",
+              "patterns": ["WELCOME_PROMPT_IDS", "getWelcomePromptId"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chat",
+      "title": "Chat",
+      "uiRoutes": ["/chat", "/c/:sessionId"],
+      "documentation": [
+        {
+          "file": "docs/01-QUICK_START.md",
+          "patterns": [
+            "Chat, documents, artifacts, and provider-backed features do not require Docker"
+          ]
+        },
+        {
+          "file": "docs/03-PRO_TIPS.md",
+          "patterns": ["## Follow Live Thinking"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-chat-context.mjs",
+          "runner": "test:package",
+          "name": "ChatRequestService prepares target, persona prompt, and shared messages",
+          "behaviorPatterns": [
+            "service\\.prepareGenerationRequest",
+            "actualModelName, 'resolved-model'"
+          ]
+        },
+        {
+          "file": "scripts/test-context-compaction.mjs",
+          "runner": "test:package",
+          "name": "oversized history compacts into one summary on a user-turn boundary",
+          "behaviorPatterns": [
+            "summarizer ran once",
+            "survivors start on a user turn"
+          ]
+        },
+        {
+          "file": "scripts/test-prompt-queue.mjs",
+          "runner": "test:package",
+          "name": "queued prompts can be edited, reordered, and removed atomically",
+          "behaviorPatterns": ["claimQueuedPrompt", "reorderPromptQueue"]
+        },
+        {
+          "file": "scripts/test-multi-model-compare.mjs",
+          "runner": "test:package",
+          "name": "a comparison fan-out shares one user turn across independent jobs",
+          "behaviorPatterns": ["modelOverride", "cmp-assistant-alt"]
+        },
+        {
+          "file": "scripts/test-chat-fork.mjs",
+          "runner": "test:package",
+          "name": "forking at a message copies the prefix with remapped identities",
+          "behaviorPatterns": ["forkSession", "forkedFrom\\.sessionId"]
+        },
+        {
+          "file": "frontend/e2e/thinking-summary.spec.ts",
+          "runner": "test:e2e",
+          "name": "collapsed topics update from serialized requests using the latest bounded reasoning",
+          "behaviorPatterns": ["summarize-thinking", "thinking-summary"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "GET",
+          "path": "/sessions"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "GET",
+          "path": "/sessions/:sessionId"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "PUT",
+          "path": "/sessions/:sessionId"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "PUT",
+          "path": "/sessions/:sessionId/messages/:messageId"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/messages/:messageId/truncate"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "DELETE",
+          "path": "/sessions/:sessionId"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "DELETE",
+          "path": "/sessions"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/messages"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/generate"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/generations"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/generations/:assistantMessageId/cancel"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "GET",
+          "path": "/sessions/:sessionId/events"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/generate/stream"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/generate-title"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/summarize-thinking"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "GET",
+          "path": "/folders"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/folders"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "PUT",
+          "path": "/folders/:folderId"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "DELETE",
+          "path": "/folders/:folderId"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/followups"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/messages/:messageId/branch"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "GET",
+          "path": "/sessions/:sessionId/messages/:messageId/branches"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/messages/:messageId/branches"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/compaction/:messageId/restore"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "GET",
+          "path": "/context-policy"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "GET",
+          "path": "/compaction-config"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "PUT",
+          "path": "/compaction-config"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/queue"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "PUT",
+          "path": "/sessions/:sessionId/queue"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "PUT",
+          "path": "/sessions/:sessionId/queue/:entryId"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "DELETE",
+          "path": "/sessions/:sessionId/queue/:entryId"
+        },
+        {
+          "file": "backend/src/routes/chat.ts",
+          "mount": "/api/chat",
+          "method": "POST",
+          "path": "/sessions/:sessionId/fork"
+        }
+      ],
+      "websocketRoutes": [
+        {
+          "file": "backend/src/websocketServer.ts",
+          "path": "/ws",
+          "authenticationEvidence": [
+            {
+              "file": "backend/src/websocketServer.ts",
+              "patterns": [
+                "pathname === '/ws'",
+                "authorizeChatUpgrade\\(",
+                "websocketTicketService\\.consume\\("
+              ]
+            },
+            {
+              "file": "scripts/test-websocket-tickets.mjs",
+              "patterns": [
+                "production upgrade rejects wrong audience",
+                "expectUpgradeStatus\\(originUrl, 403"
+              ]
+            }
+          ]
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface ChatSession",
+                "export interface ChatMessage"
+              ]
+            },
+            {
+              "file": "backend/src/services/thinkingSummaryService.ts",
+              "patterns": [
+                "parseThinkingSummaryRequest",
+                "ThinkingSummaryService"
+              ]
+            },
+            {
+              "file": "frontend/src/utils/api/chatApi.ts",
+              "patterns": ["summarizeThinking", "thinkingSummaryClient"]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "scripts/capability-contracts.json",
+              "patterns": [
+                "\"id\": \"completion\"",
+                "\"requiresBundledDefinition\": true"
+              ]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/preferencesService.ts",
+              "patterns": [
+                "private defaultPreferences",
+                "systemMessage: 'You are a helpful assistant"
+              ]
+            },
+            {
+              "file": "frontend/src/hooks/useThinkingSummary.ts",
+              "patterns": [
+                "MAX_EXCERPT_LENGTH = 4000",
+                "UPDATE_INTERVAL_MS = 5000",
+                "!autoTitle",
+                "isPrivate"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "model-management",
+      "title": "Model management",
+      "uiRoutes": [],
+      "documentation": [
+        {
+          "file": "docs/02-WORKING_WITH_MODELS.md",
+          "patterns": ["## Model Manager"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "frontend/e2e/model-manager.spec.ts",
+          "runner": "test:e2e",
+          "name": "cloud library pulls append the Ollama cloud suffix automatically",
+          "behaviorPatterns": ["/api/ollama/pull/stream", "gpt-oss:cloud"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/settings"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "PUT",
+          "path": "/settings"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/health"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/models/access"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "PUT",
+          "path": "/models/access"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/models/pull-all"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/models/pull-all/stream"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/models/pull"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/pull/stream"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "DELETE",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/models/show"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/models/:modelName/defaults"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/models/copy"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/models/push"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/embed"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/running"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/models/unload"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/models/unload-all"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/version"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/chat"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/chat/stream"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "HEAD",
+          "path": "/blobs/:digest"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/blobs/:digest"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "POST",
+          "path": "/embeddings"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/library"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/active"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/active/current"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/status/all"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "POST",
+          "path": "/upload"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "POST",
+          "path": "/install"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "PUT",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "DELETE",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "POST",
+          "path": "/activate/:id"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "POST",
+          "path": "/discover/:id"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "POST",
+          "path": "/deactivate/:id"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "POST",
+          "path": "/deactivate"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/:id/export"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/credentials/all"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "POST",
+          "path": "/:id/credentials"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "DELETE",
+          "path": "/:id/credentials"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/:id/credentials/check"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/:id/variables"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "PUT",
+          "path": "/:id/variables"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "DELETE",
+          "path": "/:id/variables"
+        },
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "POST",
+          "path": "/probe-endpoint"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "GET",
+          "path": "/models/visibility"
+        },
+        {
+          "file": "backend/src/routes/ollama.ts",
+          "mount": "/api/ollama",
+          "method": "PUT",
+          "path": "/models/visibility"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface OllamaCreateRequest",
+                "export interface OllamaShowRequest"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "scripts/capability-contracts.json",
+              "patterns": [
+                "\"pluginTypes\": \\[\"chat\", \"completion\"\\]",
+                "\"pluginTypes\": \\[\"embedding\"\\]"
+              ]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/ollamaService.ts",
+              "patterns": ["modelDefaultsCache", "getModelDefaults"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "personas",
+      "title": "Personas",
+      "uiRoutes": ["/personas"],
+      "documentation": [
+        {
+          "file": "docs/16-PERSONA_DEVELOPMENT_FRAMEWORK.md",
+          "patterns": ["Personas let you save a reusable assistant profile"]
+        },
+        {
+          "file": "docs/52-ASSISTANT_PROFILES.md",
+          "patterns": ["Authorization is never frozen"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-memory-reliability.mjs",
+          "runner": "test:package",
+          "name": "memory insert acknowledgement loss resolves the committed row and retry is idempotent",
+          "behaviorPatterns": [
+            "service\\.storeMemory",
+            "assert\\.equal\\(rows\\.size, 1\\)"
+          ]
+        },
+        {
+          "file": "scripts/test-assistant-profiles.mjs",
+          "runner": "test:package",
+          "name": "a profile stores its bindings normalized, versioned, and encrypted",
+          "behaviorPatterns": [
+            "the bindings column is populated",
+            "fetched\\.bindings, boundPersona\\.bindings"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "POST",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "PUT",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "DELETE",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/:id/export"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "POST",
+          "path": "/import"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/stats/count"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/defaults/parameters"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/:id/download"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/:id/backup"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/:id/export/dna"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface CreatePersonaRequest",
+                "export interface PersonaExport"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Personas are account resources persisted by Libre and do not use an installable or discovery manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "frontend/src/components/persona-form/defaults.ts",
+              "patterns": ["DEFAULT_FORM_DATA", "memory_settings"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "media-gallery",
+      "title": "Media gallery",
+      "uiRoutes": ["/gallery"],
+      "documentation": [
+        {
+          "file": "docs/38-MEDIA_GENERATION.md",
+          "patterns": ["Open \\*\\*Imagine\\*\\* \\(`/gallery`\\)"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "frontend/e2e/media-generation.spec.ts",
+          "runner": "test:e2e",
+          "name": "video jobs can stop waiting, reopen, and resume without losing the handle",
+          "behaviorPatterns": [
+            "videoGenerationRequests\\.length",
+            "videoResumeRequests"
+          ]
+        },
+        {
+          "file": "scripts/test-image-editing.mjs",
+          "runner": "test:package",
+          "name": "edits post an authorized multipart request and meter usage",
+          "behaviorPatterns": [
+            "name=\"mask\"",
+            "usageEvents\\[0\\]\\.capability"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/imageGen.ts",
+          "mount": "/api/image-gen",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/imageGen.ts",
+          "mount": "/api/image-gen",
+          "method": "GET",
+          "path": "/config/:pluginId"
+        },
+        {
+          "file": "backend/src/routes/imageGen.ts",
+          "mount": "/api/image-gen",
+          "method": "GET",
+          "path": "/plugins"
+        },
+        {
+          "file": "backend/src/routes/imageGen.ts",
+          "mount": "/api/image-gen",
+          "method": "POST",
+          "path": "/generate"
+        },
+        {
+          "file": "backend/src/routes/imageGen.ts",
+          "mount": "/api/image-gen",
+          "method": "GET",
+          "path": "/gallery"
+        },
+        {
+          "file": "backend/src/routes/imageGen.ts",
+          "mount": "/api/image-gen",
+          "method": "GET",
+          "path": "/gallery/:imageId"
+        },
+        {
+          "file": "backend/src/routes/imageGen.ts",
+          "mount": "/api/image-gen",
+          "method": "DELETE",
+          "path": "/gallery/:imageId"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "POST",
+          "path": "/audio/generate"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "POST",
+          "path": "/audio/voice-clone"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "POST",
+          "path": "/sound/generate"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "POST",
+          "path": "/video/generate"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "GET",
+          "path": "/video/jobs"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "GET",
+          "path": "/video/jobs/:jobId"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "POST",
+          "path": "/video/jobs/:jobId/resume"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "DELETE",
+          "path": "/video/jobs/:jobId"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "GET",
+          "path": "/gallery"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "GET",
+          "path": "/gallery/:mediaId/content"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "DELETE",
+          "path": "/gallery/:mediaId"
+        },
+        {
+          "file": "backend/src/routes/media.ts",
+          "mount": "/api/media",
+          "method": "POST",
+          "path": "/image/edit"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface ImageGenRequest",
+                "export interface VideoGenRequest"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "scripts/capability-contracts.json",
+              "patterns": ["\"id\": \"image\"", "\"id\": \"video\""]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "scripts/test-capability-contracts.mjs",
+              "patterns": ["default_duration", "default_format"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notes",
+      "title": "Notes",
+      "uiRoutes": ["/notes"],
+      "documentation": [
+        {
+          "file": "docs/61-NOTES.md",
+          "patterns": [
+            "Notes are durable Markdown documents",
+            "## Revisions and restore"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "frontend/e2e/notes.spec.ts",
+          "runner": "test:e2e",
+          "name": "notes open in Markdown preview and make editing explicit",
+          "behaviorPatterns": ["notes-preview", "notes-preview-toggle"]
+        },
+        {
+          "file": "scripts/test-notes.mjs",
+          "runner": "test:package",
+          "name": "content changes snapshot restorable revisions and prune beyond the cap",
+          "behaviorPatterns": ["listRevisions", "restoreRevision"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "GET",
+          "path": "/:noteId"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "POST",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "PUT",
+          "path": "/:noteId"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "DELETE",
+          "path": "/:noteId"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "GET",
+          "path": "/:noteId/revisions"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "POST",
+          "path": "/:noteId/revisions/:revisionId/restore"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "GET",
+          "path": "/:noteId/attachments"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "POST",
+          "path": "/:noteId/attachments"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "GET",
+          "path": "/:noteId/attachments/:attachmentId"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "DELETE",
+          "path": "/:noteId/attachments/:attachmentId"
+        },
+        {
+          "file": "backend/src/routes/notes.ts",
+          "mount": "/api/notes",
+          "method": "POST",
+          "path": "/:noteId/assist"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": ["export interface Note", "updatedAt: number"]
+            },
+            {
+              "file": "backend/src/persistence/resourceTypes.ts",
+              "patterns": [
+                "StoredNoteRevisionRecord",
+                "StoredNoteAttachmentRecord"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Notes are first-party account resources and have no installable or discovery manifest."
+        },
+        "defaults": {
+          "notApplicable": "Notes have no implicit content or presentation default beyond explicit user-supplied fields."
+        }
+      }
+    },
+    {
+      "id": "calendar",
+      "title": "Calendar",
+      "uiRoutes": ["/calendar"],
+      "documentation": [
+        {
+          "file": "docs/47-CALENDAR.md",
+          "patterns": ["Range queries expand them server-side"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-calendar.mjs",
+          "runner": "test:package",
+          "name": "calendar events persist per owner and expand recurrence into range queries",
+          "behaviorPatterns": [
+            "event\\.baseEventId === recurring\\.id",
+            "weekly event occurs three times in range"
+          ]
+        },
+        {
+          "file": "scripts/test-calendar-team.mjs",
+          "runner": "test:package",
+          "name": "named calendars carry colors and share read/write through grants",
+          "behaviorPatterns": ["the OWNER owns", "clears its grants"]
+        },
+        {
+          "file": "scripts/test-calendar-team.mjs",
+          "runner": "test:package",
+          "name": "reminders fire once per occurrence into the notification inbox",
+          "behaviorPatterns": ["never re-fires", "calendar-reminder"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "GET",
+          "path": "/events"
+        },
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "POST",
+          "path": "/events"
+        },
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "PUT",
+          "path": "/events/:eventId"
+        },
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "DELETE",
+          "path": "/events/:eventId"
+        },
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "GET",
+          "path": "/calendars"
+        },
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "POST",
+          "path": "/calendars"
+        },
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "PUT",
+          "path": "/calendars/:calendarId"
+        },
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "DELETE",
+          "path": "/calendars/:calendarId"
+        },
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "GET",
+          "path": "/export"
+        },
+        {
+          "file": "backend/src/routes/calendar.ts",
+          "mount": "/api/calendar",
+          "method": "POST",
+          "path": "/import"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface CalendarEvent",
+                "export type AutomationTrigger"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Calendar events are first-party account resources and have no installable or discovery manifest."
+        },
+        "defaults": {
+          "notApplicable": "Calendar events have no implicit content default beyond explicit user-supplied fields; recurrence math uses the server timezone documented in docs/47-CALENDAR.md."
+        }
+      }
+    },
+    {
+      "id": "automations",
+      "title": "Automations",
+      "uiRoutes": ["/automations"],
+      "documentation": [
+        {
+          "file": "docs/48-AUTOMATIONS.md",
+          "patterns": ["each occurrence fires at most once"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-automations.mjs",
+          "runner": "test:package",
+          "name": "the scheduler fires due automations once and settles stalled runs",
+          "behaviorPatterns": [
+            "the due automation fires exactly once",
+            "the same occurrence never fires twice"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "POST",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "GET",
+          "path": "/occurrences"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "GET",
+          "path": "/runs"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "GET",
+          "path": "/runs/summary"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "POST",
+          "path": "/runs/seen"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "GET",
+          "path": "/:automationId"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "PUT",
+          "path": "/:automationId"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "DELETE",
+          "path": "/:automationId"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "POST",
+          "path": "/:automationId/pause"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "POST",
+          "path": "/:automationId/resume"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "POST",
+          "path": "/:automationId/run"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "POST",
+          "path": "/:automationId/webhook"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "POST",
+          "path": "/:automationId/webhook-secret"
+        },
+        {
+          "file": "backend/src/routes/automations.ts",
+          "mount": "/api/automations",
+          "method": "DELETE",
+          "path": "/:automationId/webhook-secret"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface Automation ",
+                "export interface AutomationRun "
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Automations are first-party account resources and have no installable or discovery manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "docs/48-AUTOMATIONS.md",
+              "patterns": [
+                "empty means Auto: your default chat model at run time"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "channels",
+      "title": "Channels",
+      "uiRoutes": ["/channels"],
+      "documentation": [
+        {
+          "file": "docs/54-CHANNELS.md",
+          "patterns": [
+            "strictly under the invoking member's identity",
+            "the ledger is delivery, not truth"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-channels.mjs",
+          "runner": "test:package",
+          "name": "timeline: idempotent posts, ordering, threads, edit and tombstone rules",
+          "behaviorPatterns": ["must not apply", "one level deep"]
+        },
+        {
+          "file": "scripts/test-channels.mjs",
+          "runner": "test:package",
+          "name": "@model mentions run under the invoking member and fail safely",
+          "behaviorPatterns": ["no longer a member", "actorUserId, BOB"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "GET",
+          "path": "/public"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "POST",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "POST",
+          "path": "/dm"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "GET",
+          "path": "/:channelId"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "PATCH",
+          "path": "/:channelId"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "DELETE",
+          "path": "/:channelId"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "POST",
+          "path": "/:channelId/join"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "GET",
+          "path": "/:channelId/members"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "POST",
+          "path": "/:channelId/members"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "DELETE",
+          "path": "/:channelId/members/:userId"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "GET",
+          "path": "/:channelId/messages"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "POST",
+          "path": "/:channelId/messages"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "GET",
+          "path": "/:channelId/pins"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "POST",
+          "path": "/:channelId/read"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "GET",
+          "path": "/messages/:messageId/thread"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "PATCH",
+          "path": "/messages/:messageId"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "DELETE",
+          "path": "/messages/:messageId"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "POST",
+          "path": "/messages/:messageId/pin"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "POST",
+          "path": "/messages/:messageId/reactions"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "DELETE",
+          "path": "/messages/:messageId/reactions/:emoji"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "POST",
+          "path": "/:channelId/attachments"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "GET",
+          "path": "/attachments/:attachmentId"
+        },
+        {
+          "file": "backend/src/routes/channels.ts",
+          "mount": "/api/channels",
+          "method": "GET",
+          "path": "/:channelId/events"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface ChannelSummary",
+                "export interface ChannelMessageView"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Channels are first-party account resources and have no installable or discovery manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "docs/54-CHANNELS.md",
+              "patterns": ["Channels created per user | 50"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "uiRoutes": [],
+      "documentation": [
+        {
+          "file": "docs/55-NOTIFICATIONS.md",
+          "patterns": [
+            "never from client input",
+            "Notification bodies, message"
+          ]
+        },
+        {
+          "file": "docs/55-NOTIFICATIONS.md",
+          "patterns": [
+            "signing the session out",
+            "aes128gcm before it leaves the instance"
+          ]
+        },
+        {
+          "file": "docs/55-NOTIFICATIONS.md",
+          "patterns": [
+            "never sends credentials over an",
+            "stored encrypted and never returned to the browser"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-notifications.mjs",
+          "runner": "test:package",
+          "name": "the inbox is durable, encrypted, deduplicated, and capped",
+          "behaviorPatterns": [
+            "collapses into the existing row",
+            "Encrypted at rest"
+          ]
+        },
+        {
+          "file": "scripts/test-notifications.mjs",
+          "runner": "test:package",
+          "name": "webhook targets are egress-guarded, signed, redacted, and retried",
+          "behaviorPatterns": ["x-libre-signature", "must never leave"]
+        },
+        {
+          "file": "scripts/test-web-push.mjs",
+          "runner": "test:package",
+          "name": "payload encryption reproduces the RFC 8291 test vector",
+          "behaviorPatterns": ["encryptPushPayload", "DGv6ra1nlYgDCS1FRnbzlw"]
+        },
+        {
+          "file": "scripts/test-web-push.mjs",
+          "runner": "test:package",
+          "name": "revoking an auth session removes its device subscriptions",
+          "behaviorPatterns": [
+            "registerPushSessionCleanup",
+            "session_id !== session.id"
+          ]
+        },
+        {
+          "file": "scripts/test-smtp-client.mjs",
+          "runner": "test:package",
+          "name": "credentials are never sent in clear text when TLS was expected",
+          "behaviorPatterns": ["ERR_SMTP_TLS", "security: 'starttls'"]
+        },
+        {
+          "file": "scripts/test-email-notifications.mjs",
+          "runner": "test:package",
+          "name": "email settings resolve from the environment, override from the UI, and never return the password",
+          "behaviorPatterns": [
+            "sources\\.host, 'env'",
+            "decryptAuthenticated\\(raw\\)"
+          ]
+        },
+        {
+          "file": "scripts/test-email-notifications.mjs",
+          "runner": "test:package",
+          "name": "a channel mention and an automation run are emailed only to users who opted in",
+          "behaviorPatterns": [
+            "only the opted-in user with an address",
+            "automation-run:run-1"
+          ]
+        },
+        {
+          "file": "scripts/test-email-notifications.mjs",
+          "runner": "test:package",
+          "name": "admin draft previews are bounded, escape content, and never send or enqueue mail",
+          "behaviorPatterns": [
+            "preview never opens an SMTP session",
+            "preview does not save the draft"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/notifications.ts",
+          "mount": "/api/notifications",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/notifications.ts",
+          "mount": "/api/notifications",
+          "method": "GET",
+          "path": "/unread-count"
+        },
+        {
+          "file": "backend/src/routes/notifications.ts",
+          "mount": "/api/notifications",
+          "method": "POST",
+          "path": "/read-all"
+        },
+        {
+          "file": "backend/src/routes/notifications.ts",
+          "mount": "/api/notifications",
+          "method": "POST",
+          "path": "/:notificationId/read"
+        },
+        {
+          "file": "backend/src/routes/notifications.ts",
+          "mount": "/api/notifications",
+          "method": "DELETE",
+          "path": "/:notificationId"
+        },
+        {
+          "file": "backend/src/routes/notifications.ts",
+          "mount": "/api/notifications",
+          "method": "GET",
+          "path": "/events"
+        },
+        {
+          "file": "backend/src/routes/notifications.ts",
+          "mount": "/api/notifications",
+          "method": "GET",
+          "path": "/webhooks"
+        },
+        {
+          "file": "backend/src/routes/notifications.ts",
+          "mount": "/api/notifications",
+          "method": "POST",
+          "path": "/webhooks"
+        },
+        {
+          "file": "backend/src/routes/notifications.ts",
+          "mount": "/api/notifications",
+          "method": "DELETE",
+          "path": "/webhooks/:targetId"
+        },
+        {
+          "file": "backend/src/routes/push.ts",
+          "mount": "/api/push",
+          "method": "GET",
+          "path": "/public-key"
+        },
+        {
+          "file": "backend/src/routes/push.ts",
+          "mount": "/api/push",
+          "method": "GET",
+          "path": "/subscriptions"
+        },
+        {
+          "file": "backend/src/routes/push.ts",
+          "mount": "/api/push",
+          "method": "POST",
+          "path": "/subscriptions"
+        },
+        {
+          "file": "backend/src/routes/push.ts",
+          "mount": "/api/push",
+          "method": "DELETE",
+          "path": "/subscriptions"
+        },
+        {
+          "file": "backend/src/routes/email.ts",
+          "mount": "/api/email",
+          "method": "GET",
+          "path": "/settings"
+        },
+        {
+          "file": "backend/src/routes/email.ts",
+          "mount": "/api/email",
+          "method": "PUT",
+          "path": "/settings"
+        },
+        {
+          "file": "backend/src/routes/email.ts",
+          "mount": "/api/email",
+          "method": "POST",
+          "path": "/test"
+        },
+        {
+          "file": "backend/src/routes/email.ts",
+          "mount": "/api/email",
+          "method": "POST",
+          "path": "/preview"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface NotificationView",
+                "export interface WebhookTargetView",
+                "export interface EmailNotificationPreferences"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Notifications are first-party account state and have no installable or discovery manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "docs/55-NOTIFICATIONS.md",
+              "patterns": ["capped at 500 per user"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "prompts",
+      "title": "Prompt Library",
+      "uiRoutes": [],
+      "documentation": [
+        {
+          "file": "docs/50-PROMPTS.md",
+          "patterns": ["archives the prior revision"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-prompts.mjs",
+          "runner": "test:package",
+          "name": "prompts round-trip through the API and stay encrypted at rest",
+          "behaviorPatterns": [
+            "slugs stay plaintext for lookup",
+            "the title is encrypted"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/prompts.ts",
+          "mount": "/api/prompts",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/prompts.ts",
+          "mount": "/api/prompts",
+          "method": "POST",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/prompts.ts",
+          "mount": "/api/prompts",
+          "method": "POST",
+          "path": "/import"
+        },
+        {
+          "file": "backend/src/routes/prompts.ts",
+          "mount": "/api/prompts",
+          "method": "GET",
+          "path": "/:promptId"
+        },
+        {
+          "file": "backend/src/routes/prompts.ts",
+          "mount": "/api/prompts",
+          "method": "PUT",
+          "path": "/:promptId"
+        },
+        {
+          "file": "backend/src/routes/prompts.ts",
+          "mount": "/api/prompts",
+          "method": "DELETE",
+          "path": "/:promptId"
+        },
+        {
+          "file": "backend/src/routes/prompts.ts",
+          "mount": "/api/prompts",
+          "method": "GET",
+          "path": "/:promptId/versions"
+        },
+        {
+          "file": "backend/src/routes/prompts.ts",
+          "mount": "/api/prompts",
+          "method": "POST",
+          "path": "/:promptId/rollback"
+        },
+        {
+          "file": "backend/src/routes/prompts.ts",
+          "mount": "/api/prompts",
+          "method": "GET",
+          "path": "/:promptId/export"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/services/promptService.ts",
+              "patterns": [
+                "export interface Prompt ",
+                "export interface PromptVariable"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Prompts are first-party account resources; their portable form is the versioned libre-prompt.v1 export document, not an installable or discovery manifest."
+        },
+        "defaults": {
+          "notApplicable": "A prompt has no implicit content default: every field is user-supplied and rendering substitutes only declared variables, enforced by scripts/test-prompts.mjs."
+        }
+      }
+    },
+    {
+      "id": "skills",
+      "title": "Skills",
+      "uiRoutes": [],
+      "documentation": [
+        {
+          "file": "docs/51-SKILLS.md",
+          "patterns": ["The description is the manifest"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-skills.mjs",
+          "runner": "test:package",
+          "name": "skills round-trip through the API and stay encrypted at rest",
+          "behaviorPatterns": ["slugs stay plaintext", "the name is encrypted"]
+        },
+        {
+          "file": "scripts/test-skills.mjs",
+          "runner": "test:package",
+          "name": "a skill imports from a remote store URL through the egress guard",
+          "behaviorPatterns": ["private or local address", "remote-style"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "POST",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "POST",
+          "path": "/import"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "POST",
+          "path": "/import-url"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "GET",
+          "path": "/:skillId"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "PUT",
+          "path": "/:skillId"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "DELETE",
+          "path": "/:skillId"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "GET",
+          "path": "/:skillId/versions"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "POST",
+          "path": "/:skillId/rollback"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "GET",
+          "path": "/:skillId/export"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "GET",
+          "path": "/:skillId/files"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "GET",
+          "path": "/:skillId/files/content"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "PUT",
+          "path": "/:skillId/files"
+        },
+        {
+          "file": "backend/src/routes/skills.ts",
+          "mount": "/api/skills",
+          "method": "DELETE",
+          "path": "/:skillId/files"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/services/skillService.ts",
+              "patterns": [
+                "export interface Skill ",
+                "export interface SkillManifest"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "backend/src/services/skillService.ts",
+              "patterns": ["export const skillManifest"]
+            }
+          ]
+        },
+        "defaults": {
+          "notApplicable": "A skill has no implicit content default: the manifest and instructions are exactly what the owner wrote, and disabled skills leave the manifest entirely."
+        }
+      }
+    },
+    {
+      "id": "chat-tools",
+      "title": "Chat Tools",
+      "uiRoutes": [],
+      "documentation": [
+        {
+          "file": "docs/49-CHAT_TOOLS.md",
+          "patterns": ["Read-only tools run without asking"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-tool-gateway.mjs",
+          "runner": "test:package",
+          "name": "registering an OpenAPI server pins the spec and extracts its tools",
+          "behaviorPatterns": ["petServer\\.specDigest", "sideEffect, false"]
+        },
+        {
+          "file": "scripts/test-chat-tool-loop.mjs",
+          "runner": "test:package",
+          "name": "a side-effecting call waits for approval and then executes",
+          "behaviorPatterns": [
+            "nothing runs before the decision",
+            "the POST reached the mock"
+          ]
+        },
+        {
+          "file": "scripts/test-tool-oauth.mjs",
+          "runner": "test:package",
+          "name": "the callback exchanges the code and stores an encrypted envelope",
+          "behaviorPatterns": ["mcpOAuth=connected", "status\\.connected, true"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "GET",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "PUT",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "GET",
+          "path": "/servers"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "POST",
+          "path": "/servers"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "GET",
+          "path": "/servers/:id"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "PUT",
+          "path": "/servers/:id"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "DELETE",
+          "path": "/servers/:id"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "POST",
+          "path": "/servers/:id/refresh"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "GET",
+          "path": "/servers/:id/oauth/callback"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "GET",
+          "path": "/servers/:id/oauth/status"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "POST",
+          "path": "/servers/:id/oauth/start"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "DELETE",
+          "path": "/servers/:id/oauth"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "PUT",
+          "path": "/servers/:id/tools/:toolName"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "PUT",
+          "path": "/servers/:id/credential"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "DELETE",
+          "path": "/servers/:id/credential"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "GET",
+          "path": "/approvals"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "POST",
+          "path": "/approvals/:id"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "DELETE",
+          "path": "/approvals/:id"
+        },
+        {
+          "file": "backend/src/routes/tools.ts",
+          "mount": "/api/tools",
+          "method": "GET",
+          "path": "/catalog"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/tools.ts",
+              "patterns": [
+                "export interface ToolServer ",
+                "export interface ChatToolCall "
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "backend/src/services/toolServerService.ts",
+              "patterns": [
+                "const pinInventory",
+                "spec_digest: inventory.digest"
+              ]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/toolAccessService.ts",
+              "patterns": ["The default is admins-only"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "work",
+      "title": "Work",
+      "uiRoutes": ["/work", "/work/:taskId"],
+      "documentation": [
+        {
+          "file": "docs/33-WORKSPACES.md",
+          "patterns": [
+            "Select \\*\\*Work\\*\\* beside \\*\\*Chat\\*\\* in the sidebar",
+            "\\*\\*Allow once\\*\\*, \\*\\*Always allow\\*\\*, or \\*\\*Deny\\*\\*"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-work-runtime.mjs",
+          "runner": "test:package",
+          "name": "runtime limits expose admission capacity and live occupancy",
+          "behaviorPatterns": ["maxActiveRuntimesGlobal", "activeRuntimeCounts"]
+        },
+        {
+          "file": "scripts/test-work-approvals.mjs",
+          "runner": "test:package",
+          "name": "approval decisions gate side-effecting Work actions",
+          "behaviorPatterns": ["resolvePendingApproval", "ruleCovers"]
+        },
+        {
+          "file": "scripts/test-work-delegation.mjs",
+          "runner": "test:package",
+          "name": "an agent delegates to a peer and the report returns to its conversation",
+          "behaviorPatterns": ["message_agent", "delegationReport"]
+        },
+        {
+          "file": "scripts/test-work-mcp.mjs",
+          "runner": "test:package",
+          "name": "connected tools reach network-enabled runs and stay off offline ones",
+          "behaviorPatterns": [
+            "offline runs must not offer connected tools",
+            "notes_mcp__echo_note"
+          ]
+        },
+        {
+          "file": "scripts/test-websocket-tickets.mjs",
+          "runner": "test:package",
+          "name": "production Work upgrade applies task-bound ticket authentication",
+          "behaviorPatterns": [
+            "fetchTicket\\('work-terminal', 'task-a'\\)",
+            "expectAuthenticatedSocketClose\\(wrongTaskUrl, 4401\\)"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "PUT",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/capabilities"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/policies"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/policies"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "PUT",
+          "path": "/policies/:id"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "DELETE",
+          "path": "/policies/:id"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/admin/overview"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/admin/recovery"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/admin/recovery/retry"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id/messages"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id/runs"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id/runs/:runId"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:taskId/runs/:runId/events"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "PATCH",
+          "path": "/tasks/:id"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "DELETE",
+          "path": "/tasks/:id"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/runs"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/cancel"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id/files"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id/file"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "PUT",
+          "path": "/tasks/:id/file"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id/git"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id/git/diff"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/git/init"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/git/stage"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/git/commit"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/git/branches"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/git/switch"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/messages"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/seen"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id/approvals"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "PUT",
+          "path": "/tasks/:id/approvals"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/approvals/:approvalId"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "DELETE",
+          "path": "/tasks/:id/approval-rules/:ruleId"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/computer/setup"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/computer/setup"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/computer/start"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/tasks/:id/computer/control"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/computer/control"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "DELETE",
+          "path": "/tasks/:id/computer/control"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/computer/anchor"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/computer/teach"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/computer/skills/:slug/trace"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/preview/start"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/tasks/:id/preview/stop"
+        }
+      ],
+      "websocketRoutes": [
+        {
+          "file": "backend/src/websocketServer.ts",
+          "path": "/ws/work-terminal",
+          "authenticationEvidence": [
+            {
+              "file": "backend/src/workTerminalServer.ts",
+              "patterns": [
+                "WORK_TERMINAL_WS_PATH = '/ws/work-terminal'",
+                "websocketTicketService\\.consume\\(",
+                "'work-terminal'",
+                "requireCurrentTerminalTask\\("
+              ]
+            },
+            {
+              "file": "scripts/test-websocket-tickets.mjs",
+              "patterns": [
+                "production Work upgrade applies task-bound ticket authentication",
+                "expectAuthenticatedSocketClose\\(wrongTaskUrl, 4401\\)"
+              ]
+            }
+          ]
+        },
+        {
+          "file": "backend/src/websocketServer.ts",
+          "path": "/ws/work-screen",
+          "authenticationEvidence": [
+            {
+              "file": "backend/src/workScreenServer.ts",
+              "patterns": [
+                "WORK_SCREEN_WS_PATH = '/ws/work-screen'",
+                "websocketTicketService\\.consume\\(",
+                "'work-screen'",
+                "requireCurrentTerminalTask\\("
+              ]
+            }
+          ]
+        },
+        {
+          "file": "backend/src/websocketServer.ts",
+          "path": "/ws/work-audio",
+          "authenticationEvidence": [
+            {
+              "file": "backend/src/workScreenServer.ts",
+              "patterns": [
+                "WORK_AUDIO_WS_PATH = '/ws/work-audio'",
+                "websocketTicketService\\.consume\\(",
+                "'work-screen'",
+                "requireCurrentTerminalTask\\("
+              ]
+            }
+          ]
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/work.ts",
+              "patterns": [
+                "export interface WorkTaskDetail",
+                "export interface WorkCapabilities"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "scripts/capability-contracts.json",
+              "patterns": ["\"id\": \"completion\"", "Work can use active"]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/workRuntimeShared.ts",
+              "patterns": [
+                "WORK_RUNTIME_DEFAULTS",
+                "WORK_RUNTIME_ADMISSION_DEFAULTS"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "work-agent-clis",
+      "title": "Agent CLIs in Work",
+      "uiRoutes": [],
+      "documentation": [
+        {
+          "file": "docs/33-WORKSPACES.md",
+          "patterns": [
+            "^## Agent CLIs in Work$",
+            "\\*\\*Logins stay on the server\\.\\*\\*"
+          ]
+        },
+        {
+          "file": "docs/26-ENVIRONMENT_VARIABLES.md",
+          "patterns": [
+            "`WORK_AGENT_TOOLCHAIN_VOLUME`",
+            "`LIBRE_WORK_AGENTS_ACCESS`"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-work-agents.mjs",
+          "runner": "test:package",
+          "name": "a sandboxed agent run reaches its API only through the injecting proxy",
+          "behaviorPatterns": ["Bearer ksk_real", "result\\.changedFiles"]
+        },
+        {
+          "file": "scripts/test-work-egress.mjs",
+          "runner": "test:package",
+          "name": "a credential is injected only on its own intercepted host",
+          "behaviorPatterns": [
+            "sk-real-anthropic",
+            "credential === 'KIRO_API_KEY'"
+          ]
+        },
+        {
+          "file": "scripts/test-work-agents.mjs",
+          "runner": "test:package",
+          "name": "agent CLIs in Work start disabled and need Work access too",
+          "behaviorPatterns": [
+            "setWorkAgentAccessMode\\('admins'\\)",
+            "Work itself is admin-only"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/agents/access"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "PUT",
+          "path": "/agents/access"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/agents/toolchain"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "POST",
+          "path": "/agents/toolchain/:cli"
+        },
+        {
+          "file": "backend/src/routes/work.ts",
+          "mount": "/api/work",
+          "method": "GET",
+          "path": "/agents"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/work.ts",
+              "patterns": [
+                "export type WorkProviderType = 'ollama' \\| 'plugin' \\| 'agent'",
+                "agents\\?: \\{"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "backend/src/services/workAgentCatalog.ts",
+              "patterns": ["export const WORK_AGENT_CLIS", "kind: 'kiro'"]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/workAgentAccessService.ts",
+              "patterns": [
+                "mode: isWorkAgentAccessMode\\(value\\) \\? value : 'disabled'",
+                "WORK_AGENT_ACCESS_MODE_KEY"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "agent-cli",
+      "title": "Agent CLI models",
+      "uiRoutes": [],
+      "documentation": [
+        {
+          "file": "docs/36-AGENT_CLI_MODELS.md",
+          "patterns": ["# Use an Installed Coding Agent as a Chat Model"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-agent-cli-chat.mjs",
+          "runner": "test:package",
+          "name": "every agent CLI passes an explicit model through to its argv",
+          "behaviorPatterns": [
+            "buildArgs\\('opus'\\)",
+            "buildArgs\\('gpt-5\\.4'\\)"
+          ]
+        },
+        {
+          "file": "scripts/test-agent-cli-access.mjs",
+          "runner": "test:package",
+          "name": "enabled CLI models are listed for administrators and never for regular users",
+          "behaviorPatterns": [
+            "listAgentModels\\(regular\\.id\\)",
+            "assertAgentAccess\\(regular\\.id\\)"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/agentCli.ts",
+          "mount": "/api/agent-clis",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/agentCli.ts",
+          "mount": "/api/agent-clis",
+          "method": "GET",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/agentCli.ts",
+          "mount": "/api/agent-clis",
+          "method": "PUT",
+          "path": "/access"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/services/agentCliService.ts",
+              "patterns": [
+                "export interface AgentCliDefinition",
+                "export interface AgentCliModel"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Agent CLI adapters are compiled first-party definitions and are not loaded from provider manifests."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/agentAccessService.ts",
+              "patterns": [
+                "AGENT_CLI_MODELS_ENABLED_KEY",
+                "getAgentCliModelsEnabled"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "artifacts",
+      "title": "Artifacts",
+      "uiRoutes": ["/artifacts"],
+      "documentation": [
+        {
+          "file": "docs/13-ARTIFACTS_FEATURE.md",
+          "patterns": ["Artifacts turn model-generated files and code blocks"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "frontend/e2e/artifacts.spec.ts",
+          "runner": "test:e2e",
+          "name": "chat detects multi-file HTML artifacts and renders them in the slide-out panel",
+          "behaviorPatterns": ["artifact-slide-out-panel", "allow-same-origin"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/artifacts.ts",
+          "mount": "/api/artifacts",
+          "method": "GET",
+          "path": "/sandbox"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "frontend/src/utils/artifactParser.ts",
+              "patterns": [
+                "export interface ArtifactParseResult",
+                "artifacts: Artifact"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "frontend/src/artifact-runtime/manifest.ts",
+              "patterns": ["single source of truth", "ARTIFACT_MODULES"]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "frontend/src/components/ArtifactSlideOutPanel.tsx",
+              "patterns": ["MIN_PANEL_WIDTH", "MAX_PANEL_WIDTH_RATIO"]
+            },
+            {
+              "file": "frontend/src/store/appStore.ts",
+              "patterns": ["artifactPanelWidth: 600"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "usage",
+      "title": "Provider usage",
+      "uiRoutes": ["/usage"],
+      "documentation": [
+        {
+          "file": "docs/37-SYSTEM_MONITORING.md",
+          "patterns": [
+            "The Usage page \\(`/usage`\\) charts user-attributed model and provider work",
+            "top 12 model names by call count",
+            "Show all models",
+            "modelSeries",
+            "at most 13 named model lines",
+            "overview's `range.to`"
+          ]
+        },
+        {
+          "file": "docs/58-COST_GOVERNANCE.md",
+          "patterns": [
+            "# Cost Governance",
+            "hard budgets alert and additionally block"
+          ]
+        },
+        {
+          "file": "docs/60-OBSERVABILITY.md",
+          "patterns": ["# Observability", "## Enable OpenTelemetry"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-plugin-usage-analytics.mjs",
+          "runner": "test:package",
+          "name": "the usage endpoint is explicitly protected by administrator middleware",
+          "behaviorPatterns": ["routeSource", "requireAdmin"]
+        },
+        {
+          "file": "scripts/test-plugin-usage-analytics.mjs",
+          "runner": "test:package",
+          "name": "model chart series bound names, combine providers, and reconcile UTC daily counters",
+          "behaviorPatterns": [
+            "analytics\\.modelSeries",
+            "assertDailyModelReconciliation",
+            "analytics\\.models\\.filter"
+          ]
+        },
+        {
+          "file": "scripts/test-plugin-usage-analytics.mjs",
+          "runner": "test:package",
+          "name": "focused model series isolate exact rare names without double counting",
+          "behaviorPatterns": [
+            "focused\\.modelSeries",
+            "focused\\.series, overview\\.series",
+            "assertDailyModelReconciliation\\(focused\\)",
+            "quotedModel"
+          ]
+        },
+        {
+          "file": "scripts/test-plugin-usage-analytics.mjs",
+          "runner": "test:package",
+          "name": "focused usage snapshots exclude later events and keep overview UTC boundaries",
+          "behaviorPatterns": [
+            "overview\\.range\\.to \\+ 2",
+            "focused\\.range, overview\\.range",
+            "focused\\.heatmap, overview\\.heatmap",
+            "assertDailyModelReconciliation\\(focused\\)"
+          ]
+        },
+        {
+          "file": "scripts/test-plugin-usage-analytics.mjs",
+          "runner": "test:package",
+          "name": "usage route rejects malformed model focus and preserves exact scalar names",
+          "behaviorPatterns": [
+            "response\\.status, 400",
+            "requests\\.at\\(-1\\)",
+            "repeat\\(1024\\)",
+            "snapshotTo: Number\\(to\\)"
+          ]
+        },
+        {
+          "file": "frontend/e2e/plugin-usage.spec.ts",
+          "runner": "test:e2e",
+          "name": "model colors link the chart and heatmap while highlighting preserves totals",
+          "behaviorPatterns": [
+            "usage-heatmap",
+            "data-highlighted",
+            "tableBefore",
+            "providersBefore"
+          ]
+        },
+        {
+          "file": "frontend/e2e/plugin-usage.spec.ts",
+          "runner": "test:e2e",
+          "name": "the daily explorer exposes per-model Calls and Tokens with keyboard navigation",
+          "behaviorPatterns": [
+            "Explore daily usage",
+            "slider\\.press\\('ArrowRight'\\)",
+            "usage-chart-day-detail"
+          ]
+        },
+        {
+          "file": "frontend/e2e/plugin-usage.spec.ts",
+          "runner": "test:e2e",
+          "name": "models outside the busiest twelve load and highlight their own history independently",
+          "behaviorPatterns": [
+            "requestedModels",
+            "outsideModel",
+            "otherOutsideModel",
+            "178 Calls",
+            "Show all models"
+          ]
+        },
+        {
+          "file": "scripts/test-cost-governance.mjs",
+          "runner": "test:package",
+          "name": "hard budgets block exhausted principals and fail open otherwise",
+          "behaviorPatterns": ["BudgetExceededError", "Team hard cap"]
+        },
+        {
+          "file": "frontend/e2e/plugin-usage.spec.ts",
+          "runner": "test:e2e",
+          "name": "agent usage appears before cost and charts with recorded, unmetered, and zero states",
+          "behaviorPatterns": [
+            "usage-agent-breakdown",
+            "toHaveCount\\(5\\)",
+            "Tokens not reported"
+          ]
+        },
+        {
+          "file": "scripts/test-plugin-usage-analytics.mjs",
+          "runner": "test:package",
+          "name": "agent totals bypass provider/model top limits and never attribute ordinary provider traffic",
+          "behaviorPatterns": [
+            "analytics\\.plugins\\.length, 50",
+            "analytics\\.models\\.length, 100",
+            "analytics\\.agents"
+          ]
+        },
+        {
+          "file": "scripts/test-agent-cli-chat.mjs",
+          "runner": "test:package",
+          "name": "Codex cumulative totals include caches/reasoning once and replace repeated terminal snapshots",
+          "behaviorPatterns": [
+            "parseCodexLine",
+            "cached_input_tokens",
+            "agentCliTokenUsage"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/plugins.ts",
+          "mount": "/api/plugins",
+          "method": "GET",
+          "path": "/usage"
+        },
+        {
+          "file": "backend/src/routes/costs.ts",
+          "mount": "/api/costs",
+          "method": "GET",
+          "path": "/tariffs"
+        },
+        {
+          "file": "backend/src/routes/costs.ts",
+          "mount": "/api/costs",
+          "method": "POST",
+          "path": "/tariffs"
+        },
+        {
+          "file": "backend/src/routes/costs.ts",
+          "mount": "/api/costs",
+          "method": "DELETE",
+          "path": "/tariffs/:tariffId"
+        },
+        {
+          "file": "backend/src/routes/costs.ts",
+          "mount": "/api/costs",
+          "method": "GET",
+          "path": "/budgets"
+        },
+        {
+          "file": "backend/src/routes/costs.ts",
+          "mount": "/api/costs",
+          "method": "POST",
+          "path": "/budgets"
+        },
+        {
+          "file": "backend/src/routes/costs.ts",
+          "mount": "/api/costs",
+          "method": "PUT",
+          "path": "/budgets/:budgetId"
+        },
+        {
+          "file": "backend/src/routes/costs.ts",
+          "mount": "/api/costs",
+          "method": "DELETE",
+          "path": "/budgets/:budgetId"
+        },
+        {
+          "file": "backend/src/routes/costs.ts",
+          "mount": "/api/costs",
+          "method": "GET",
+          "path": "/analytics"
+        },
+        {
+          "file": "backend/src/routes/costs.ts",
+          "mount": "/api/costs",
+          "method": "GET",
+          "path": "/export"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/services/pluginUsageService.ts",
+              "patterns": [
+                "export interface PluginUsageEventInput",
+                "export interface PluginUsageAnalytics",
+                "modelSeries: Array",
+                "model: string \\| null",
+                "focusedModel\\?: string",
+                "snapshotTo\\?: number"
+              ]
+            },
+            {
+              "file": "backend/src/routes/plugins.ts",
+              "patterns": [
+                "req\\.query\\.model",
+                "focusedModel\\.length > 1024",
+                "req\\.query\\.to",
+                "Number\\.isSafeInteger\\(snapshotTo\\)",
+                "getAnalytics\\(\\s*days,\\s*focusedModel,\\s*snapshotTo"
+              ]
+            },
+            {
+              "file": "frontend/src/utils/api/pluginApi.ts",
+              "patterns": [
+                "export interface PluginUsageAnalytics",
+                "modelSeries\\?: Array",
+                "to\\?: number"
+              ]
+            },
+            {
+              "file": "frontend/src/components/usage/UsageChart.tsx",
+              "patterns": [
+                "interface UsageChartProps",
+                "analytics: PluginUsageAnalytics",
+                "usage-chart-day-slider"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Usage analytics consume provider events but define no installable or discovery manifest of their own."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/pluginUsageService.ts",
+              "patterns": [
+                "MAX_ANALYTICS_DAYS",
+                "RETENTION_DAYS",
+                "MODEL_SERIES_MAX_MODELS = 12"
+              ]
+            },
+            {
+              "file": "frontend/src/utils/pluginUsage.ts",
+              "patterns": [
+                "getUsageModelColors",
+                "getUsageChartSeries",
+                "matchesUsageSnapshot",
+                "key: 'total'"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluations",
+      "title": "Evaluation platform",
+      "uiRoutes": ["/evaluations"],
+      "documentation": [
+        {
+          "file": "docs/59-EVALUATIONS.md",
+          "patterns": ["# Evaluations", "Model identities stay hidden"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-evaluations.mjs",
+          "runner": "test:package",
+          "name": "arena votes are one per user per comparison and Elo replays deterministically",
+          "behaviorPatterns": ["arenaLeaderboard", "one vote per match"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "POST",
+          "path": "/feedback"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "DELETE",
+          "path": "/feedback/:messageId"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "GET",
+          "path": "/feedback"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "GET",
+          "path": "/feedback/all"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "POST",
+          "path": "/arena/votes"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "POST",
+          "path": "/arena/matches"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "GET",
+          "path": "/arena/leaderboard"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "GET",
+          "path": "/sets"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "POST",
+          "path": "/sets"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "PUT",
+          "path": "/sets/:setId"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "DELETE",
+          "path": "/sets/:setId"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "GET",
+          "path": "/runs"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "POST",
+          "path": "/runs"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "GET",
+          "path": "/runs/:runId"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "POST",
+          "path": "/runs/:runId/cancel"
+        },
+        {
+          "file": "backend/src/routes/evaluations.ts",
+          "mount": "/api/evaluations",
+          "method": "GET",
+          "path": "/runs/:runId/export"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/persistence/resourceTypes.ts",
+              "patterns": [
+                "export interface StoredEvalSetRecord",
+                "export interface StoredArenaVoteRecord"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Evaluations are account resources persisted by Libre and do not use an installable or discovery manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/evaluationService.ts",
+              "patterns": ["const MAX_EVAL_ITEMS = 50", "const ELO_K = 32"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "system-diagnostics",
+      "title": "System diagnostics",
+      "uiRoutes": ["/system"],
+      "documentation": [
+        {
+          "file": "docs/37-SYSTEM_MONITORING.md",
+          "patterns": ["The System page \\(`/system`\\) reports"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-system-diagnostics.mjs",
+          "runner": "test:package",
+          "name": "system route requires both authentication and current administrator status",
+          "behaviorPatterns": ["authenticate", "requireAdmin"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/health.ts",
+          "mount": "/health",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/health.ts",
+          "mount": "/health",
+          "method": "GET",
+          "path": "/live"
+        },
+        {
+          "file": "backend/src/routes/health.ts",
+          "mount": "/health",
+          "method": "GET",
+          "path": "/ready"
+        },
+        {
+          "file": "backend/src/routes/health.ts",
+          "mount": "/health",
+          "method": "GET",
+          "path": "/deep"
+        },
+        {
+          "file": "backend/src/routes/systemDiagnostics.ts",
+          "mount": "/api/system",
+          "method": "GET",
+          "path": "/"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/services/systemDiagnosticsService.ts",
+              "patterns": [
+                "export interface SystemDiagnostics",
+                "export interface DockerContainerSummary"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "System diagnostics are a built-in authenticated report and have no installable or discovery manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/healthService.ts",
+              "patterns": ["READINESS_CACHE_MS", "HEALTH_CHECK_TIMEOUT_MS"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "user-administration",
+      "title": "User administration",
+      "uiRoutes": ["/users"],
+      "documentation": [
+        {
+          "file": "docs/12-AUTHENTICATION.md",
+          "patterns": [
+            "Approval \\(`PATCH /api/users/:id/approve`, admin-only\\)"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-user-approval.mjs",
+          "runner": "test:package",
+          "name": "public registrations require administrator approval before authentication",
+          "behaviorPatterns": [
+            "registration\\?\\.status, 'pending'",
+            "pending\\.body\\.code, 'ACCOUNT_PENDING'"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/users.ts",
+          "mount": "/api/users",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/users.ts",
+          "mount": "/api/users",
+          "method": "GET",
+          "path": "/pending-approvals"
+        },
+        {
+          "file": "backend/src/routes/users.ts",
+          "mount": "/api/users",
+          "method": "POST",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/users.ts",
+          "mount": "/api/users",
+          "method": "PATCH",
+          "path": "/me/avatar"
+        },
+        {
+          "file": "backend/src/routes/users.ts",
+          "mount": "/api/users",
+          "method": "PATCH",
+          "path": "/:id/approve"
+        },
+        {
+          "file": "backend/src/routes/users.ts",
+          "mount": "/api/users",
+          "method": "PATCH",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/users.ts",
+          "mount": "/api/users",
+          "method": "DELETE",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/users.ts",
+          "mount": "/api/users",
+          "method": "POST",
+          "path": "/:id/mfa/reset"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface UserCreateRequest",
+                "export interface UserUpdateRequest"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "User administration is a built-in identity capability and has no installable or discovery manifest."
+        },
+        "defaults": {
+          "notApplicable": "User role and account status are selected by bootstrap or approval policy rather than a reusable capability default."
+        }
+      }
+    },
+    {
+      "id": "authentication",
+      "title": "Authentication",
+      "uiRoutes": ["/login"],
+      "documentation": [
+        {
+          "file": "docs/12-AUTHENTICATION.md",
+          "patterns": [
+            "Passwords are hashed with bcrypt before storage\\. Login and signup routes are rate-limited"
+          ]
+        },
+        {
+          "file": "docs/12-AUTHENTICATION.md",
+          "patterns": [
+            "Every sign-in creates a session record on the server",
+            "Settings → API keys mints personal access tokens"
+          ]
+        },
+        {
+          "file": "docs/12-AUTHENTICATION.md",
+          "patterns": [
+            "confirming the first 6-digit",
+            "recovery codes are stored only as keyed one-way",
+            "Challenges are one-use and expire after five minutes"
+          ]
+        },
+        {
+          "file": "docs/12-AUTHENTICATION.md",
+          "patterns": [
+            "In a browser the session is an `HttpOnly` cookie",
+            "403 IDENTITY_CONFIRMATION_REQUIRED",
+            "Every new key expires"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "frontend/e2e/auth.spec.ts",
+          "runner": "test:e2e",
+          "name": "password login requires and submits a Turnstile token",
+          "behaviorPatterns": ["Security verification", "verified-login-token"]
+        },
+        {
+          "file": "scripts/test-auth-sessions.mjs",
+          "runner": "test:package",
+          "name": "revoking the session rejects its token with 401",
+          "behaviorPatterns": [
+            "revokeAuthSession\\(bootstrapSid",
+            "outcome\\.status, 401"
+          ]
+        },
+        {
+          "file": "scripts/test-api-tokens.mjs",
+          "runner": "test:package",
+          "name": "scope-to-path matrix: notes scope on notes, chat, and auth routes",
+          "behaviorPatterns": [
+            "notes scope allows /api/notes",
+            "auth routes barred for API tokens"
+          ]
+        },
+        {
+          "file": "scripts/test-oidc-provider.mjs",
+          "runner": "test:package",
+          "name": "verifyIdToken accepts a good token and returns its claims",
+          "behaviorPatterns": [
+            "verifyIdToken\\(token, 'expected-nonce'\\)",
+            "claims\\.sub, 'verify-sub'"
+          ]
+        },
+        {
+          "file": "scripts/test-mfa.mjs",
+          "runner": "test:package",
+          "name": "password login returns an MFA challenge, and the challenge is not a session",
+          "behaviorPatterns": [
+            "challenge token must never authenticate",
+            "consumeMfaChallenge\\(challenge\\.jti\\), false"
+          ]
+        },
+        {
+          "file": "scripts/test-mfa.mjs",
+          "runner": "test:package",
+          "name": "a passkey assertion signs the user in and challenges are one-use",
+          "behaviorPatterns": ["verifyPasskeyLogin", "already used"]
+        },
+        {
+          "file": "frontend/e2e/password-strength.spec.ts",
+          "runner": "test:e2e",
+          "name": "the signup password field grades strength live against the real policy",
+          "behaviorPatterns": ["password-strength-label", "At least one number"]
+        },
+        {
+          "file": "scripts/test-session-hardening.mjs",
+          "runner": "test:package",
+          "name": "the web application receives an HttpOnly cookie and no token",
+          "behaviorPatterns": [
+            "; HttpOnly",
+            "response\\.body\\.data\\.token, undefined"
+          ]
+        },
+        {
+          "file": "scripts/test-session-hardening.mjs",
+          "runner": "test:package",
+          "name": "sensitive actions demand a recent identity proof",
+          "behaviorPatterns": [
+            "IDENTITY_CONFIRMATION_REQUIRED",
+            "Nothing happened behind the refusals"
+          ]
+        },
+        {
+          "file": "scripts/test-session-hardening.mjs",
+          "runner": "test:package",
+          "name": "a bound session is renewed only by its own key",
+          "behaviorPatterns": ["KEY_PROOF_INVALID", "CREDENTIAL_STALE"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/websocket-ticket"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/login"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/logout"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/verify"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/system-info"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/encryption-key"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/signup"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/oauth/github"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/oauth/github/callback"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/oauth/github/status"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/oauth/huggingface"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/oauth/huggingface/callback"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/oauth/huggingface/status"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/oauth/exchange"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/me"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/sessions"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/sessions/revoke-others"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "DELETE",
+          "path": "/sessions/:id"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/tokens"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/tokens"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "DELETE",
+          "path": "/tokens/:id"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/oauth/oidc"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/oauth/oidc/callback"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/oauth/oidc/status"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/mfa/verify"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/mfa/enroll-challenge"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/mfa/activate-challenge"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/mfa"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/mfa/enroll"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/mfa/activate"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/mfa/recovery-codes"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/mfa/disable"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/mfa/policy"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "PUT",
+          "path": "/mfa/policy"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/passkeys/register-options"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/passkeys/register"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/passkeys"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "DELETE",
+          "path": "/passkeys/:id"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/passkeys/login-options"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/passkeys/login"
+        },
+        {
+          "file": "backend/src/routes/auth.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/tokens/policy"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/session"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/session/adopt"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/session/bind"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/session/rotate"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/identity-confirmation"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/identity-confirmation"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/identity-confirmation/passkey-options"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "POST",
+          "path": "/identity-confirmation/passkey"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "GET",
+          "path": "/identity-confirmation/policy"
+        },
+        {
+          "file": "backend/src/routes/authSession.ts",
+          "mount": "/api/auth",
+          "method": "PUT",
+          "path": "/identity-confirmation/policy"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface LoginRequest",
+                "export interface LoginResponse"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Authentication is a built-in security boundary and is not installed or discovered through a manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/registrationPolicy.ts",
+              "patterns": [
+                "Public account registration is disabled",
+                "userCount === 0"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "access-control",
+      "title": "Access Control",
+      "uiRoutes": [],
+      "documentation": [
+        {
+          "file": "docs/12-AUTHENTICATION.md",
+          "patterns": [
+            "### Groups and Resource Grants",
+            "### Security Audit Log"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-authorization.mjs",
+          "runner": "test:package",
+          "name": "group grants reach members and die with the membership",
+          "behaviorPatterns": ["addGroupMember", "removeGroupMember"]
+        },
+        {
+          "file": "scripts/test-security-audit.mjs",
+          "runner": "test:package",
+          "name": "a rolled-back duplicate group create leaves no audit row",
+          "behaviorPatterns": ["group\\.create", "createGroup"]
+        },
+        {
+          "file": "scripts/test-resource-sharing.mjs",
+          "runner": "test:package",
+          "name": "group principal lookup and grant names surface through the API",
+          "behaviorPatterns": ["principals/groups", "principalName"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/groups.ts",
+          "mount": "/api/groups",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/groups.ts",
+          "mount": "/api/groups",
+          "method": "POST",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/groups.ts",
+          "mount": "/api/groups",
+          "method": "PATCH",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/groups.ts",
+          "mount": "/api/groups",
+          "method": "DELETE",
+          "path": "/:id"
+        },
+        {
+          "file": "backend/src/routes/groups.ts",
+          "mount": "/api/groups",
+          "method": "POST",
+          "path": "/:id/members"
+        },
+        {
+          "file": "backend/src/routes/groups.ts",
+          "mount": "/api/groups",
+          "method": "DELETE",
+          "path": "/:id/members/:userId"
+        },
+        {
+          "file": "backend/src/routes/groups.ts",
+          "mount": "/api/groups",
+          "method": "GET",
+          "path": "/effective/:userId"
+        },
+        {
+          "file": "backend/src/routes/access.ts",
+          "mount": "/api/access",
+          "method": "GET",
+          "path": "/grants"
+        },
+        {
+          "file": "backend/src/routes/access.ts",
+          "mount": "/api/access",
+          "method": "POST",
+          "path": "/grants"
+        },
+        {
+          "file": "backend/src/routes/access.ts",
+          "mount": "/api/access",
+          "method": "DELETE",
+          "path": "/grants/:id"
+        },
+        {
+          "file": "backend/src/routes/access.ts",
+          "mount": "/api/access",
+          "method": "GET",
+          "path": "/shared-with-me"
+        },
+        {
+          "file": "backend/src/routes/audit.ts",
+          "mount": "/api/audit",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/access.ts",
+          "mount": "/api/access",
+          "method": "GET",
+          "path": "/principals"
+        },
+        {
+          "file": "backend/src/routes/access.ts",
+          "mount": "/api/access",
+          "method": "GET",
+          "path": "/principals/groups"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/persistence/securityTypes.ts",
+              "patterns": [
+                "export interface StoredResourceGrantRecord",
+                "export interface StoredSecurityAuditEventRecord"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Access control is a built-in security boundary and is not installed or discovered through a manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/authorizationService.ts",
+              "patterns": [
+                "private by default",
+                "'insufficient-permission' : 'no-grant'"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "public-api",
+      "title": "Public API",
+      "uiRoutes": [],
+      "documentation": [
+        {
+          "file": "docs/53-PUBLIC_API.md",
+          "patterns": ["POST /v1/chat/completions", "scoped API token"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-openai-compat.mjs",
+          "runner": "test:package",
+          "name": "a streaming completion emits OpenAI chunk frames and [DONE]",
+          "behaviorPatterns": ["chat\\.completion\\.chunk", "\\[DONE\\]"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/openaiCompat.ts",
+          "mount": "/v1",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/openaiCompat.ts",
+          "mount": "/v1",
+          "method": "POST",
+          "path": "/chat/completions"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/routes/openaiCompat.ts",
+              "patterns": [
+                "object: 'chat.completion'",
+                "chat\\.completion\\.chunk"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "The OpenAI-compatible surface mirrors an external wire format and has no installable manifest."
+        },
+        "defaults": {
+          "notApplicable": "Sampling defaults come from the caller's request and the model's own configuration, never from this surface."
+        }
+      }
+    },
+    {
+      "id": "data-portability",
+      "title": "Data portability",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/services/dataArchiveService.ts",
+          "patterns": [
+            "class DataArchiveService",
+            "async exportUserData\\(",
+            "async importUserData\\("
+          ]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/41-DATA_PORTABILITY.md",
+          "patterns": [
+            "Settings → Data Management",
+            "GET`  \\| `/api/preferences/export"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-data-archive.mjs",
+          "runner": "test:package",
+          "name": "v3 export is complete, checksummed, user-scoped, and explicit about exclusions",
+          "behaviorPatterns": [
+            "archive\\.version, 3",
+            "archive\\.integrity\\.algorithm"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "GET",
+          "path": "/export"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "POST",
+          "path": "/import/preflight"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "POST",
+          "path": "/import"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/services/dataArchiveService.ts",
+              "patterns": [
+                "export interface UserDataArchive",
+                "export interface DataArchivePreflight"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "backend/src/services/dataArchiveService.ts",
+              "patterns": ["DATA_ARCHIVE_FORMAT", "DataArchiveIntegrity"]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/dataArchiveService.ts",
+              "patterns": [
+                "DATA_ARCHIVE_VERSION = 3",
+                "DATA_ARCHIVE_CANONICALIZATION"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "document-knowledge",
+      "title": "Document knowledge and retrieval",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/services/documentService.ts",
+          "patterns": [
+            "keywordSearchDocuments\\(",
+            "semanticSearchDocuments\\("
+          ]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/09-RAG_FEATURE.md",
+          "patterns": [
+            "Document Chat lets Libre WebUI search uploaded documents",
+            "POST /api/documents/search"
+          ]
+        },
+        {
+          "file": "docs/09-RAG_FEATURE.md",
+          "patterns": [
+            "embedded JPEG page images are recovered",
+            "no local OCR or speech engine is bundled"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-rag-retrieval.mjs",
+          "runner": "test:package",
+          "name": "keyword retrieval sees session documents AND user-scoped uploads",
+          "behaviorPatterns": [
+            "documentService\\.searchDocuments",
+            "user-scoped upload must join the session scope"
+          ]
+        },
+        {
+          "file": "scripts/test-media-extraction.mjs",
+          "runner": "test:package",
+          "name": "multi-image OCR produces one labeled page segment per image",
+          "behaviorPatterns": [
+            "extractImagesToText",
+            "The middle page has no recoverable text"
+          ]
+        },
+        {
+          "file": "scripts/test-media-extraction.mjs",
+          "runner": "test:package",
+          "name": "audio transcripts carry one Transcript section and respect the stt gate",
+          "behaviorPatterns": [
+            "extractAudioToText",
+            "restricted to administrators"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "POST",
+          "path": "/upload"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "GET",
+          "path": "/collections"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "POST",
+          "path": "/collections"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "DELETE",
+          "path": "/collections/:collectionId"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "PUT",
+          "path": "/:documentId/collection"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "POST",
+          "path": "/fetch-url"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "GET",
+          "path": "/session/:sessionId"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "POST",
+          "path": "/search"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "DELETE",
+          "path": "/:documentId"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "GET",
+          "path": "/embeddings/status"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "POST",
+          "path": "/embeddings/regenerate"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "GET",
+          "path": "/:documentId/source"
+        },
+        {
+          "file": "backend/src/routes/documents.ts",
+          "mount": "/api/documents",
+          "method": "GET",
+          "path": "/:documentId"
+        },
+        {
+          "file": "backend/src/routes/embeddings.ts",
+          "mount": "/api/embeddings",
+          "method": "GET",
+          "path": "/models"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface Document",
+                "export interface DocumentChunk"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "scripts/capability-contracts.json",
+              "patterns": [
+                "\"id\": \"embedding\"",
+                "\"catalogLabel\": \"Embedding\""
+              ]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/preferencesService.ts",
+              "patterns": ["embeddingSettings:", "model: 'nomic-embed-text'"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "persona-memory",
+      "title": "Persona memory",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/services/memoryService.ts",
+          "patterns": [
+            "export class MemoryService",
+            "async storeMemory\\(",
+            "async searchMemories\\("
+          ]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/16-PERSONA_DEVELOPMENT_FRAMEWORK.md",
+          "patterns": [
+            "## Memory",
+            "Persona memory stores selected interactions as searchable memories"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-memory-reliability.mjs",
+          "runner": "test:package",
+          "name": "persona deletion during vector publication still removes the recreated vector",
+          "behaviorPatterns": [
+            "service\\.storeMemory",
+            "assert\\.equal\\(vectors\\.size, 0\\)"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/:id/memory/status"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "DELETE",
+          "path": "/:id/memory"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/:id/memory/stats"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "POST",
+          "path": "/:id/memory/consolidate"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "POST",
+          "path": "/:id/memory/decay"
+        },
+        {
+          "file": "backend/src/routes/personas.ts",
+          "mount": "/api/personas",
+          "method": "GET",
+          "path": "/:id/memory/core"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface PersonaMemoryEntry",
+                "export interface PersonaMutation"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Persona memory is an internal persona resource and has no installable or discovery manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "frontend/src/components/persona-form/defaults.ts",
+              "patterns": ["memory_settings:", "mutation_settings:"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "web-search",
+      "title": "Web search",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/services/webSearchService.ts",
+          "patterns": [
+            "export async function webSearch\\(",
+            "WEB_SEARCH_RESULTS_CEILING"
+          ]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/39-WEB_SEARCH.md",
+          "patterns": [
+            "Give chats and Work tasks live web search",
+            "Settings > Connections > \\*\\*Search\\*\\*"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-web-search.mjs",
+          "runner": "test:package",
+          "name": "web search ships disabled and validates its configuration",
+          "behaviorPatterns": [
+            "config\\.enabled, false",
+            "config\\.maxResults, 6"
+          ]
+        },
+        {
+          "file": "scripts/test-workspace-search.mjs",
+          "runner": "test:package",
+          "name": "search is scoped to what the actor can read",
+          "behaviorPatterns": [
+            "searchWorkspace\\(stranger",
+            "shared\\.notes\\[0\\]\\.shared, true"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/search.ts",
+          "mount": "/api/search",
+          "method": "GET",
+          "path": "/config"
+        },
+        {
+          "file": "backend/src/routes/search.ts",
+          "mount": "/api/search",
+          "method": "GET",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/search.ts",
+          "mount": "/api/search",
+          "method": "PUT",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/search.ts",
+          "mount": "/api/search",
+          "method": "PUT",
+          "path": "/config"
+        },
+        {
+          "file": "backend/src/routes/search.ts",
+          "mount": "/api/search",
+          "method": "POST",
+          "path": "/test"
+        },
+        {
+          "file": "backend/src/routes/search.ts",
+          "mount": "/api/search",
+          "method": "GET",
+          "path": "/app"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/services/webSearchService.ts",
+              "patterns": [
+                "export interface WebSearchResult",
+                "export interface WebSearchConfig"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Web search uses administrator connection settings rather than an installable provider manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/webSearchService.ts",
+              "patterns": [
+                "WEB_SEARCH_DEFAULT_MAX_RESULTS",
+                "WEB_SEARCH_RESULTS_CEILING"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "settings-preferences",
+      "title": "Settings and preferences",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/services/preferencesService.ts",
+          "patterns": ["getPreferences\\(", "updatePreferences\\("]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/35-PROVIDER_CONNECTIONS.md",
+          "patterns": [
+            "\\*\\*Settings > Plugins\\*\\*",
+            "## Open Provider Connections"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "frontend/e2e/settings.spec.ts",
+          "runner": "test:e2e",
+          "name": "theme preference survives refresh and retries a failed save",
+          "behaviorPatterns": ["/api/preferences", "themeSyncPending"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "GET",
+          "path": "/default-theme"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "PUT",
+          "path": "/default-theme"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "PUT",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "PUT",
+          "path": "/default-model"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "PUT",
+          "path": "/system-message"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "PUT",
+          "path": "/generation-options"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "PUT",
+          "path": "/model-generation-options"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "POST",
+          "path": "/generation-options/reset"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "PUT",
+          "path": "/embedding-settings"
+        },
+        {
+          "file": "backend/src/routes/preferences.ts",
+          "mount": "/api/preferences",
+          "method": "POST",
+          "path": "/embedding-settings/reset"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface UserPreferences",
+                "export interface GenerationOptions"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Settings aggregate first-party and provider configuration but do not define a separate installable manifest."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/preferencesService.ts",
+              "patterns": ["private defaultPreferences", "mode: 'dark'"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "speech",
+      "title": "Speech input and output",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/routes/stt.ts",
+          "patterns": ["router.post\\('/transcribe'", "executeSTTRequest\\("]
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "patterns": ["router.post\\(", "executeTTSRequest\\("]
+        },
+        {
+          "file": "backend/src/routes/voiceAccess.ts",
+          "patterns": [
+            "setVoiceAccessMode\\(feature, mode\\)",
+            "voiceAccessModeLockedByEnv\\(feature\\)"
+          ]
+        },
+        {
+          "file": "frontend/src/utils/voiceModeController.ts",
+          "patterns": [
+            "reduceVoiceMode\\(this\\.state, event\\)",
+            "startBargeInMonitor\\("
+          ]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/42-SPEECH_TO_TEXT.md",
+          "patterns": [
+            "# Speech to Text",
+            "Select a named provider explicitly to use provider-backed STT"
+          ]
+        },
+        {
+          "file": "docs/27-QWEN3_TTS.md",
+          "patterns": ["text-to-speech", "Qwen3-TTS"]
+        },
+        {
+          "file": "docs/57-VOICE_MODE.md",
+          "patterns": [
+            "# Voice Mode",
+            "Interrupt a spoken reply just by talking"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-stt-routing.mjs",
+          "runner": "test:package",
+          "name": "STT sends an OpenAI-compatible multipart request to the selected route",
+          "behaviorPatterns": ["service\\.transcribe", "name=\"model\""]
+        },
+        {
+          "file": "frontend/e2e/stt.spec.ts",
+          "runner": "test:e2e",
+          "name": "provider speech input discloses its route and transcribes recorded audio",
+          "behaviorPatterns": [
+            "SUPPORTED_OPUS_WEBM_BYTES",
+            "toContain\\('OpusHead'\\)"
+          ]
+        },
+        {
+          "file": "frontend/e2e/stt.spec.ts",
+          "runner": "test:e2e",
+          "name": "invalid provider audio is rejected safely without inserting a transcript",
+          "behaviorPatterns": ["status: 400", "toHaveValue\\(''\\)"]
+        },
+        {
+          "file": "scripts/test-tts-routing.mjs",
+          "runner": "test:package",
+          "name": "TTS routes a shared model alias through the selected plugin and user valve",
+          "behaviorPatterns": ["executeTTSRequest", "apiKeyLookups"]
+        },
+        {
+          "file": "frontend/e2e/voice-mode.spec.ts",
+          "runner": "test:e2e",
+          "name": "voice mode opens hands-free conversation and transcribes a manual turn",
+          "behaviorPatterns": ["voice-mode-overlay", "Done speaking"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/stt.ts",
+          "mount": "/api/stt",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/stt.ts",
+          "mount": "/api/stt",
+          "method": "POST",
+          "path": "/transcribe"
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "mount": "/api/tts",
+          "method": "GET",
+          "path": "/voice-profiles"
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "mount": "/api/tts",
+          "method": "DELETE",
+          "path": "/voice-profiles/:profileId"
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "mount": "/api/tts",
+          "method": "POST",
+          "path": "/voice-profiles/:profileId/revoke"
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "mount": "/api/tts",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "mount": "/api/tts",
+          "method": "GET",
+          "path": "/voices/:pluginId"
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "mount": "/api/tts",
+          "method": "POST",
+          "path": "/generate"
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "mount": "/api/tts",
+          "method": "POST",
+          "path": "/voice-clone"
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "mount": "/api/tts",
+          "method": "POST",
+          "path": "/generate-base64"
+        },
+        {
+          "file": "backend/src/routes/tts.ts",
+          "mount": "/api/tts",
+          "method": "GET",
+          "path": "/plugins"
+        },
+        {
+          "file": "backend/src/routes/voiceAccess.ts",
+          "mount": "/api/voice-access",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/voiceAccess.ts",
+          "mount": "/api/voice-access",
+          "method": "PUT",
+          "path": "/:feature"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface TTSRequest",
+                "export interface STTConfig"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "scripts/capability-contracts.json",
+              "patterns": ["\"id\": \"stt\"", "\"id\": \"tts\""]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "scripts/test-capability-contracts.mjs",
+              "patterns": ["default_voice", "default_format"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-models",
+      "title": "Decision models",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/services/decisionService.ts",
+          "patterns": [
+            "async \\*streamChatTurn\\(",
+            "buildDecisionRequestBody\\(",
+            "capability: 'chat'"
+          ]
+        },
+        {
+          "file": "backend/src/utils/decisionProtocol.ts",
+          "patterns": [
+            "export function resolveDecisionChatTurn\\(",
+            "export function parseDecisionResponse\\("
+          ]
+        },
+        {
+          "file": "frontend/src/components/decisions/DecisionQuestionsBar.tsx",
+          "patterns": ["decisionQuestionsFromDrafts\\(next\\)"]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/68-DECISION_MODELS.md",
+          "patterns": [
+            "# Decision Models",
+            "`POST /api/decisions` answers one request"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-decision-models.mjs",
+          "runner": "test:package",
+          "name": "the decision service lists, routes, meters, and gates decision models",
+          "behaviorPatterns": ["decisions\\.decide\\(", "DecisionAccessError"]
+        },
+        {
+          "file": "scripts/test-decision-models.mjs",
+          "runner": "test:package",
+          "name": "a decision chat follows ollama run: state first, then yes/no lines, /clear starts over",
+          "behaviorPatterns": [
+            "resolveDecisionChatTurn\\(",
+            "user\\('/clear'\\)"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/decisions.ts",
+          "mount": "/api/decisions",
+          "method": "GET",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/decisions.ts",
+          "mount": "/api/decisions",
+          "method": "PUT",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/decisions.ts",
+          "mount": "/api/decisions",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/decisions.ts",
+          "mount": "/api/decisions",
+          "method": "POST",
+          "path": "/"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/types/index.ts",
+              "patterns": [
+                "export interface DecisionConfig",
+                "decisionQuestions\\?: Record<string, unknown>"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "scripts/capability-contracts.json",
+              "patterns": ["\"id\": \"decision\""]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/decisionAccessService.ts",
+              "patterns": [
+                "return isDecisionAccessMode\\(value\\) \\? value : 'admins'"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hugging-face-hub",
+      "title": "Hugging Face Hub",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/routes/huggingfaceHub.ts",
+          "patterns": ["router.use\\(authenticate\\)", "router.get\\("]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/29-HUGGINGFACE_HUB.md",
+          "patterns": ["# Hugging Face Hub", "## Model Browser"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-huggingface-hub-routes.mjs",
+          "runner": "test:package",
+          "name": "Hugging Face Hub task discovery is authenticated route behavior",
+          "behaviorPatterns": [
+            "unauthenticated\\.status, 401",
+            "authenticated\\.status, 200"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/huggingfaceHub.ts",
+          "mount": "/api/huggingface-hub",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/huggingfaceHub.ts",
+          "mount": "/api/huggingface-hub",
+          "method": "GET",
+          "path": "/models/:author/:modelName"
+        },
+        {
+          "file": "backend/src/routes/huggingfaceHub.ts",
+          "mount": "/api/huggingface-hub",
+          "method": "GET",
+          "path": "/tasks"
+        },
+        {
+          "file": "backend/src/routes/huggingfaceHub.ts",
+          "mount": "/api/huggingface-hub",
+          "method": "POST",
+          "path": "/cache/clear"
+        },
+        {
+          "file": "backend/src/routes/huggingfaceHub.ts",
+          "mount": "/api/huggingface-hub",
+          "method": "GET",
+          "path": "/trending"
+        },
+        {
+          "file": "backend/src/routes/huggingfaceHub.ts",
+          "mount": "/api/huggingface-hub",
+          "method": "GET",
+          "path": "/models/:author/:modelName/gguf"
+        },
+        {
+          "file": "backend/src/routes/huggingfaceHub.ts",
+          "mount": "/api/huggingface-hub",
+          "method": "GET",
+          "path": "/models/:author/:modelName/has-gguf"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/routes/huggingfaceHub.ts",
+              "patterns": [
+                "interface HuggingFaceModelResponse",
+                "interface GgufFileInfo"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Hub model metadata is remote API data; Libre defines no local installable manifest for the browser capability."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/routes/huggingfaceHub.ts",
+              "patterns": ["CACHE_TTL = 24", "VALID_HF_ID_PATTERN"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "strands-engine",
+      "title": "Strands engine",
+      "uiRoutes": ["/strands"],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/routes/strands.ts",
+          "patterns": [
+            "router.use\\(requireStrandsAccess\\)",
+            "router.put\\('/access', requireAdmin"
+          ]
+        },
+        {
+          "file": "backend/src/strands/harness.ts",
+          "patterns": ["WATCHED_EVENTS", "process.removeListener"]
+        },
+        {
+          "file": "backend/src/strands/sandbox.ts",
+          "patterns": ["export class WorkspaceSandbox"]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/67-STRANDS_ENGINE.md",
+          "patterns": ["# Strands Engine", "LIBRE_STRANDS_ACCESS"]
+        },
+        {
+          "file": "docs/06-TROUBLESHOOTING.md",
+          "patterns": ["## Strands Engine Problems"]
+        },
+        {
+          "file": "docs/33-WORKSPACES.md",
+          "patterns": ["## Strands engine"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-strands-engine.mjs",
+          "runner": "test:package",
+          "name": "Strands access fails closed and follows the admin setting and environment pin",
+          "behaviorPatterns": ["LIBRE_STRANDS_ACCESS", "regularToken"]
+        },
+        {
+          "file": "scripts/test-strands-engine.mjs",
+          "runner": "test:package",
+          "name": "a Strands turn streams NDJSON, runs a jailed file tool, and persists the transcript",
+          "behaviorPatterns": ["tool-result", "web_fetch"]
+        },
+        {
+          "file": "scripts/test-strands-engine.mjs",
+          "runner": "test:package",
+          "name": "the workspace jail rejects paths that leave the session root",
+          "behaviorPatterns": ["escaped\\.txt", "regularToken"]
+        },
+        {
+          "file": "frontend/e2e/strands-engine.spec.ts",
+          "runner": "test:e2e",
+          "name": "an admin creates a Strands session and streams a turn with a tool call",
+          "behaviorPatterns": ["strands-new-session", "strands-tool-trace"]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "GET",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "PUT",
+          "path": "/access"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "GET",
+          "path": "/health"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "GET",
+          "path": "/models"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "GET",
+          "path": "/sessions"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "POST",
+          "path": "/sessions"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "GET",
+          "path": "/sessions/:sessionId"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "PATCH",
+          "path": "/sessions/:sessionId"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "DELETE",
+          "path": "/sessions/:sessionId"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "POST",
+          "path": "/sessions/:sessionId/cancel"
+        },
+        {
+          "file": "backend/src/routes/strands.ts",
+          "mount": "/api/strands",
+          "method": "POST",
+          "path": "/sessions/:sessionId/messages"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/strands/engine.ts",
+              "patterns": ["export type StrandsTurnEvent", "STRANDS_MAX_TURNS"]
+            },
+            {
+              "file": "backend/src/strands/work-model.ts",
+              "patterns": ["WORK_STRANDS_MODEL_PREFIX", "workProviderModel"]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "The Strands engine is built into the backend and drives existing Ollama and provider-plugin routes, so it has no manifest of its own."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/strandsAccessService.ts",
+              "patterns": ["STRANDS_ACCESS_MODE_KEY", "LIBRE_STRANDS_ACCESS"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "durable-jobs",
+      "title": "Durable jobs and events",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/routes/jobs.ts",
+          "patterns": [
+            "router.get\\('/:jobId/events'",
+            "router.post\\('/:jobId/cancel'"
+          ]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/45-PLATFORM_FOUNDATION.md",
+          "patterns": ["## Durable jobs and events", "idempotent enqueue"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-durable-jobs.mjs",
+          "runner": "test:package",
+          "name": "ordered event replay uses global cursors and per-stream sequences",
+          "behaviorPatterns": [
+            "streamSequence",
+            "replayEvents\\(cursors\\[0\\]"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/jobs.ts",
+          "mount": "/api/jobs",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "file": "backend/src/routes/jobs.ts",
+          "mount": "/api/jobs",
+          "method": "GET",
+          "path": "/:jobId"
+        },
+        {
+          "file": "backend/src/routes/jobs.ts",
+          "mount": "/api/jobs",
+          "method": "GET",
+          "path": "/:jobId/events"
+        },
+        {
+          "file": "backend/src/routes/jobs.ts",
+          "mount": "/api/jobs",
+          "method": "POST",
+          "path": "/:jobId/cancel"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/platform/jobs/durableJobTypes.ts",
+              "patterns": [
+                "export interface DurableJobMetadata",
+                "export interface DurableJobEvent"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "notApplicable": "Durable jobs use registered handler types and persisted payload contracts, not installable manifests."
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/platform/jobs/embeddedDurableJobWorker.ts",
+              "patterns": [
+                "options.leaseMs \\?\\? 30_000",
+                "options.pollIntervalMs \\?\\? 500"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "deployment-profiles",
+      "title": "Solo and team deployment profiles",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/platform/runtimeConfig.ts",
+          "patterns": [
+            "export type PlatformMode = 'solo' \\| 'team'",
+            "Team mode requires DATABASE_BACKEND=postgres"
+          ]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/45-PLATFORM_FOUNDATION.md",
+          "patterns": ["## Runtime profiles", "LIBRE_PLATFORM_MODE=team"]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-platform-coordination.mjs",
+          "runner": "test:package",
+          "name": "real Redis coordinates independent replicas and fails closed after shutdown",
+          "behaviorPatterns": [
+            "subscribe\\('replica.events'",
+            "acquireSemaphore\\('shared-capacity'"
+          ]
+        }
+      ],
+      "backendRoutes": [],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/platform/runtimeConfig.ts",
+              "patterns": [
+                "export interface PlatformRuntimeConfig",
+                "assertPlatformRuntimeConfig"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "helm/libre-webui/values.schema.json",
+              "patterns": ["replicaCount", "\"worker\": \\{"]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "helm/libre-webui/values.yaml",
+              "patterns": ["replicaCount: 1", "ENABLE_SIGNUP: 'false'"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "recovery-backup",
+      "title": "Recovery and backup",
+      "uiRoutes": [],
+      "sourceEvidence": [
+        {
+          "file": "backend/src/cli/recoveryBackup.ts",
+          "patterns": ["createBackupArchive", "restore-team-apply"]
+        }
+      ],
+      "documentation": [
+        {
+          "file": "docs/44-RECOVERY_READINESS.md",
+          "patterns": [
+            "## Signed and encrypted backup commands",
+            "backup restore-apply"
+          ]
+        },
+        {
+          "file": "docs/44-RECOVERY_READINESS.md",
+          "patterns": [
+            "restore duration is the",
+            "Drills are verification, not backups"
+          ]
+        }
+      ],
+      "focusedTests": [
+        {
+          "file": "scripts/test-integrated-backup.mjs",
+          "runner": "test:package",
+          "name": "integrated backup is signed, encrypted, tamper-evident, and clean-restorable",
+          "behaviorPatterns": [
+            "created\\.signatureVerified, true",
+            "checksum verification failed"
+          ]
+        },
+        {
+          "file": "scripts/test-team-backup.mjs",
+          "runner": "test:package",
+          "name": "team backup restores a clean PostgreSQL and versioned S3 target with authenticated PGVector state",
+          "behaviorPatterns": [
+            "restoreTeamBackupArchive",
+            "restoredEvents\\.length, 2"
+          ]
+        },
+        {
+          "file": "scripts/test-recovery-drills.mjs",
+          "runner": "test:package",
+          "name": "a manual drill backs up, restores in isolation, verifies, and measures",
+          "behaviorPatterns": [
+            "restore duration is the demonstrated RTO",
+            "no drill archive may be retained"
+          ]
+        },
+        {
+          "file": "scripts/test-recovery-drills.mjs",
+          "runner": "test:package",
+          "name": "an unattended drill failure alerts every administrator once",
+          "behaviorPatterns": [
+            "Recovery drill failed",
+            "regular members are not alerted"
+          ]
+        }
+      ],
+      "backendRoutes": [
+        {
+          "file": "backend/src/routes/recovery.ts",
+          "mount": "/api/recovery",
+          "method": "GET",
+          "path": "/drills"
+        },
+        {
+          "file": "backend/src/routes/recovery.ts",
+          "mount": "/api/recovery",
+          "method": "POST",
+          "path": "/drills/run"
+        }
+      ],
+      "contractSurfaces": {
+        "schemas": {
+          "evidence": [
+            {
+              "file": "backend/src/services/recoveryInventoryService.ts",
+              "patterns": [
+                "export interface RecoveryInventory",
+                "export interface RecoveryInventoryOptions"
+              ]
+            }
+          ]
+        },
+        "manifests": {
+          "evidence": [
+            {
+              "file": "backend/src/platform/recovery/backupArchive.ts",
+              "patterns": [
+                "export interface BackupArchiveManifest",
+                "format: 'libre-webui-integrated-backup'"
+              ]
+            }
+          ]
+        },
+        "defaults": {
+          "evidence": [
+            {
+              "file": "backend/src/services/recoveryInventoryService.ts",
+              "patterns": [
+                "DEFAULT_MAX_DURABLE_PAYLOAD_RECORDS",
+                "DEFAULT_MAX_DURABLE_CIPHERTEXT_BYTES"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

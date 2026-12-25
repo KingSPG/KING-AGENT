@@ -1,0 +1,6 @@
+{
+  "name": "Libre WebUI",
+  "description": "A private, local-first AI workspace: chat, documents, artifacts, and sandboxed model-driven work. Local models through Ollama, or the providers you choose.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

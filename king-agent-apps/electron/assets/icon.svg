@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="kingCrown" x1="16" y1="24" x2="112" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8" />
+      <stop offset="55%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#4338ca" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#0e1017" />
+  <path
+    d="M24 90L18 40L45 58L64 28L83 58L110 40L104 90H24Z"
+    fill="url(#kingCrown)"
+  />
+  <rect x="24" y="96" width="80" height="8" rx="4" fill="url(#kingCrown)" />
+</svg>
