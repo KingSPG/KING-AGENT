@@ -39,7 +39,7 @@ the update commits. The **Revisions** tab shows the retained versions and a
 line-by-line diff against the current note. Restoring an older revision first
 snapshots the current state, so a restore can itself be reversed.
 
-Libre keeps the newest 50 revisions per note. Changing only the pinned state
+KING AGENT keeps the newest 50 revisions per note. Changing only the pinned state
 does not create a content revision.
 
 ## Attachments
@@ -52,7 +52,7 @@ solo or team storage profile.
 
 Downloads reauthorize access to the note, use `private, no-store`, are served as
 attachments with `nosniff`, and do not render arbitrary uploaded content inline.
-Libre does not currently scan attachment bytes for malware. Treat files from
+KING AGENT does not currently scan attachment bytes for malware. Treat files from
 other people as untrusted after download.
 
 ## Sharing
@@ -76,7 +76,7 @@ protocol for two people editing at once.
 
 The **Assist** tab sends an instruction, note title, and current Markdown to the
 model and provider selected in the application. The model returns a complete
-proposed replacement. Libre displays that proposal as a diff; **Discard** makes
+proposed replacement. KING AGENT displays that proposal as a diff; **Discard** makes
 no change, while **Apply** uses the ordinary update path and therefore keeps the
 previous state as a revision.
 

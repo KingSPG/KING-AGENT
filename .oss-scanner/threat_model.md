@@ -1,10 +1,10 @@
-# Libre WebUI threat model
+# KING AGENT threat model
 
 This is for Anthropic's OSS Scanner, but it's also the most honest summary I have of what I consider a real bug in this project. If a finding fits the "out of scope" section below, I'd rather not get it. If it fits anything else, I want to hear about it.
 
-## What Libre WebUI is
+## What KING AGENT is
 
-Libre WebUI is a self-hosted web interface for AI models. People run it on their own machine, a home server or a VPS, usually for themselves or a small team, sometimes for a company. It talks to local models (Ollama, llama.cpp, MLX) and to hosted providers (OpenAI, Anthropic, OpenRouter, Bedrock and others) through a plugin system.
+KING AGENT is a self-hosted web interface for AI models. People run it on their own machine, a home server or a VPS, usually for themselves or a small team, sometimes for a company. It talks to local models (Ollama, llama.cpp, MLX) and to hosted providers (OpenAI, Anthropic, OpenRouter, Bedrock and others) through a plugin system.
 
 There's no hosted multi-tenant service. Every deployment is someone's own instance, but a lot of them are reachable from the internet, and a team instance has users who shouldn't be able to read each other's data. So treat it like a small multi-user web app that sits on the open internet.
 
@@ -54,7 +54,7 @@ Admins are trusted. An admin can install plugins, point providers at any URL, en
 - **Denial of service** by a signed-in user on their own instance, resource exhaustion from huge uploads or long generations, and anything needing millions of requests. Unauthenticated DoS that takes the whole instance down cheaply is still interesting.
 - **Hashing of high-entropy tokens with SHA-256.** API tokens are 256-bit random values and Redis coordination keys are hashed key names, not passwords. CodeQL flags these and I've reviewed them.
 - **Dependencies.** Report the bug upstream. If we use a library in an unsafe way, that's ours.
-- **`examples/`**, `scripts/` (tests and release tooling), `homebrew/`, and the demo mode at demo.librewebui.org (a static frontend with no backend).
+- **`examples/`**, `scripts/` (tests and release tooling), `homebrew/`, and the demo mode at demo.kingagent.ai (a static frontend with no backend).
 
 ## How I rate severity
 
@@ -82,6 +82,6 @@ The tests are `node --test scripts/test-*.mjs` (the full list is `npm run test:p
 
 ## Reports
 
-A short root cause, a reproducer I can run against a local instance, and a minimal patch is perfect. Please don't test against chat.lwui.org or anyone else's instance. Human-reported issues go through `SECURITY.md` (security@kroonen.ai or GitHub private reporting).
+A short root cause, a reproducer I can run against a local instance, and a minimal patch is perfect. Please don't test against chat.kingagent.ai or anyone else's instance. Human-reported issues go through `SECURITY.md` (security@kingagent.ai or GitHub private reporting).
 
 Robin

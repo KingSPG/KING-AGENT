@@ -9,7 +9,7 @@ keywords: [voice mode, speech, tts, stt, consent, governance]
 # Voice Mode
 
 Voice mode turns a chat into a hands-free, turn-based conversation:
-Libre listens, transcribes what you said, generates a reply, and speaks
+KING AGENT listens, transcribes what you said, generates a reply, and speaks
 it back — then listens again. Interrupt a spoken reply just by talking
 over it. Everything runs through the same speech-to-text and
 text-to-speech contracts as the composer's dictation and read-aloud

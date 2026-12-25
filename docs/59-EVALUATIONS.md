@@ -19,7 +19,7 @@ set prompts, and run outputs — are encrypted at rest.
 
 Rating an assistant reply records more than a thumb: a compact panel
 offers topic tags (accuracy, style, incomplete, harmful, formatting) and
-an optional comment, and Libre snapshots the rated exchange — your
+an optional comment, and KING AGENT snapshots the rated exchange — your
 prompt and the reply — so the datapoint survives later chat edits and
 deletions. One feedback row exists per user and message; re-rating
 replaces it and clearing the thumb deletes it. Your dataset lives under

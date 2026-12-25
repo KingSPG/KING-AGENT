@@ -9,9 +9,9 @@ keywords: [costs, budgets, tariffs, usage, analytics, governance]
 # Cost Governance
 
 Cost governance turns the privacy-preserving usage ledger into money:
-administrators declare what each provider model costs, Libre prices every
+administrators declare what each provider model costs, KING AGENT prices every
 recorded call, and budgets watch — or cap — the spend. Nothing new is
-collected: pricing runs entirely over the usage events Libre already
+collected: pricing runs entirely over the usage events KING AGENT already
 records (tokens, units, latency, provider, model), which never contain
 prompts or responses.
 
@@ -33,7 +33,7 @@ An exact plugin-and-model tariff wins over a plugin-wide row (no model).
 Events with no matching tariff — or without provider-reported usage — are
 counted as **unpriced** and surfaced prominently rather than silently
 costed at zero. Provider-reported counts are exact where the provider
-returns them; Libre does not substitute estimates into billing.
+returns them; KING AGENT does not substitute estimates into billing.
 
 ## Budgets
 

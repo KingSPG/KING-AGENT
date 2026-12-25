@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 title: 'Keyboard Shortcuts'
-description: 'Keyboard shortcuts available in Libre WebUI.'
+description: 'Keyboard shortcuts available in KING AGENT.'
 slug: /KEYBOARD_SHORTCUTS
-keywords: [libre webui shortcuts, keyboard shortcuts, productivity]
+keywords: [king agent shortcuts, keyboard shortcuts, productivity]
 ---
 
 # Keyboard Shortcuts
 
-Libre WebUI includes app-level shortcuts for navigation and message composition.
+KING AGENT includes app-level shortcuts for navigation and message composition.
 
 ## Global Shortcuts
 

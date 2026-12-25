@@ -136,6 +136,18 @@ npm start
 
 ---
 
+## Documentation Hub
+
+Every Markdown guide in the repository is organized under **KING AGENT**:
+
+- **Central Documentation Index:** [`docs/00-README.md`](./docs/00-README.md) & all feature guides in [`docs/`](./docs/)
+- **Interactive Landing Pages:** [`docs/index.html`](./docs/index.html) (GitHub / static preview) and `/overview` (live web route)
+- **Desktop & Mobile Builds:** [`king-agent-apps/README.md`](./king-agent-apps/README.md) (Electron & Python apps for `.exe`, `.image`, `.AppImage`, `.dmg`, `.apk`)
+- **Architecture, Design & Governance:** [`DESIGN.md`](./DESIGN.md), [`CHARTER.md`](./CHARTER.md), [`SECURITY.md`](./SECURITY.md), [`CONTRIBUTING.md`](./CONTRIBUTING.md), [`CONTRIBUTORS.md`](./CONTRIBUTORS.md), [`AGENTS.md`](./AGENTS.md), and [`CHANGELOG.md`](./CHANGELOG.md)
+- **Deployment & Optional Model Servers:** [`deploy/work-computer/README.md`](./deploy/work-computer/README.md), [`.github/DOCKERHUB.md`](./.github/DOCKERHUB.md), [`.oss-scanner/threat_model.md`](./.oss-scanner/threat_model.md), and [`examples/`](./examples/)
+
+---
+
 ## Ownership & Copyright
 
 **Copyright © 2026 KING AGENT. All rights reserved.**

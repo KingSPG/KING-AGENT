@@ -1,6 +1,6 @@
 # Contributors
 
-We appreciate all the amazing people who have contributed to making Libre WebUI better! 🎉
+We appreciate all the amazing people who have contributed to making KING AGENT better! 🎉
 
 ## Project Maintainers
 
@@ -32,7 +32,7 @@ We appreciate all the amazing people who have contributed to making Libre WebUI 
 
 ## Sponsors
 
-Thank you to everyone who supports Libre WebUI through
+Thank you to everyone who supports KING AGENT through
 [GitHub Sponsors](https://github.com/sponsors/libre-webui)!
 
 - **[ae-workteam](https://github.com/ae-workteam)** - Project champion, our first sponsor
@@ -102,4 +102,4 @@ Contributors are recognized in the following ways:
 
 **Want to see your name here?** We'd love to have you contribute! Check out our [open issues](https://github.com/libre-webui/libre-webui/issues) or [join our discussions](https://github.com/libre-webui/libre-webui/discussions).
 
-Thank you to everyone who has helped make Libre WebUI what it is today! 🙏
+Thank you to everyone who has helped make KING AGENT what it is today! 🙏

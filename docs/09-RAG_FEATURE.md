@@ -1,16 +1,16 @@
 ---
 sidebar_position: 1
 title: 'Document Chat (RAG)'
-description: 'Upload PDF, Office, Markdown, HTML, code, and CSV files, search them, and include relevant context in Libre WebUI chats.'
+description: 'Upload PDF, Office, Markdown, HTML, code, and CSV files, search them, and include relevant context in KING AGENT chats.'
 slug: /RAG_FEATURE
 keywords:
-  [libre webui rag, document chat, pdf chat, semantic search, vector embeddings]
+  [king agent rag, document chat, pdf chat, semantic search, vector embeddings]
 image: /img/social/09.png
 ---
 
 # Document Chat
 
-Document Chat lets Libre WebUI search uploaded documents and pass relevant excerpts into chat context.
+Document Chat lets KING AGENT search uploaded documents and pass relevant excerpts into chat context.
 
 ## Supported Files
 
@@ -52,7 +52,7 @@ Files are processed by the backend and stored with the rest of the application d
 
 ## Search Modes
 
-Libre WebUI supports two retrieval modes:
+KING AGENT supports two retrieval modes:
 
 | Mode            | When used                      | Notes                                                                       |
 | --------------- | ------------------------------ | --------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@ and chunks whose embeddings are still being generated stay reachable
 through the lexical side. If embeddings fail or are disabled, document
 search falls back to pure keyword matching.
 
-Lexical scoring runs in-process over the chunks you can access. Libre
+Lexical scoring runs in-process over the chunks you can access. KING AGENT
 deliberately does not maintain an on-disk full-text index for document
 chunks, because chunk text is stored encrypted and a token index would
 persist plaintext next to the ciphertext. A chunk only qualifies for the
@@ -116,7 +116,7 @@ to retrieval and the Sources rail explains why.
 1. Upload a supported file from the document controls.
 2. Wait for processing to finish.
 3. Ask a question in chat.
-4. Libre WebUI retrieves relevant chunks for that session and includes them as context.
+4. KING AGENT retrieves relevant chunks for that session and includes them as context.
 
 Example prompts:
 

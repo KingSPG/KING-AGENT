@@ -5,7 +5,7 @@ description: 'Administrator-only System and Usage pages for live host diagnostic
 slug: /SYSTEM_MONITORING
 keywords:
   [
-    libre webui system diagnostics,
+    king agent system diagnostics,
     usage analytics,
     model usage,
     provider metering,
@@ -16,7 +16,7 @@ keywords:
 
 # System Diagnostics & Usage Analytics
 
-Libre WebUI gives administrators two live views of the instance: a **System**
+KING AGENT gives administrators two live views of the instance: a **System**
 page with host and runtime diagnostics, and a **Usage** page with model and
 provider usage analytics. Both are administrator-only in the backend and the
 interface. Reading either page stays inside the deployment; optional external
@@ -77,8 +77,8 @@ response.
 
 The page still shows real infrastructure detail — hostname, working directory,
 internal IP addresses, and the names and images of every container on the
-Docker host, not only Libre WebUI's own. That is consistent with the trust
-model: in a Docker deployment every Libre WebUI administrator is already
+Docker host, not only KING AGENT's own. That is consistent with the trust
+model: in a Docker deployment every KING AGENT administrator is already
 effectively a host administrator (see [Docker](./DOCKER)). Grant the `admin`
 role accordingly.
 
@@ -148,7 +148,7 @@ protocol, without counting subsets twice. Cancelled invocations and partial
 responses that exit unsuccessfully retain their actual outcome.
 
 Strands calls are attributed to the **Strands** agent. The engine has no model
-provider of its own; every model call it makes goes through Libre WebUI's
+provider of its own; every model call it makes goes through KING AGENT's
 Ollama or plugin providers. Calls made outside LWUI are not imported. Older
 records without token counters remain unmetered.
 
@@ -240,7 +240,7 @@ visibly unpriced rather than being treated as free.
 ### OpenRouter attribution
 
 Since 0.18.0, requests to OpenRouter identify the application through
-OpenRouter's app-attribution headers (`HTTP-Referer: https://librewebui.org`,
+OpenRouter's app-attribution headers (`HTTP-Referer: https://kingagent.ai`,
 an application title, and category hints). These headers are sent only when the
 request goes to `https://openrouter.ai` itself — never to a custom or
 self-hosted route — and they add nothing to what is stored locally.

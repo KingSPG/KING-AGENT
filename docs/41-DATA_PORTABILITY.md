@@ -8,9 +8,9 @@ keywords: [data portability, export, import, archive, backup]
 
 # Data portability
 
-Libre WebUI can export and import a versioned, per-user JSON archive from
+KING AGENT can export and import a versioned, per-user JSON archive from
 **Settings → Data Management**. The archive is intended for moving supported
-personal data between Libre WebUI installations or restoring that data into an
+personal data between KING AGENT installations or restoring that data into an
 account. It is not a complete server backup.
 
 ## Archive version 3
@@ -82,7 +82,7 @@ user's private chats and Notes.
 Before offering a download, export runs the same schema, field-size, ID, and
 archive-count checks used by import. It also verifies that the pretty-printed
 JSON downloaded by the web UI is no larger than the 50 MiB upload limit. Export
-returns a precise validation error instead of offering a file that Libre WebUI
+returns a precise validation error instead of offering a file that KING AGENT
 already knows it cannot restore.
 
 Current archive and account limits are:
@@ -121,11 +121,11 @@ Two conflict policies are available:
 - **Skip duplicates** keeps records with matching IDs and imports new records.
   Preferences are merged with the account's current preferences.
 - **Overwrite existing** replaces records with matching IDs. Preferences are
-  replaced over Libre WebUI defaults. Records absent from the archive are never
+  replaced over KING AGENT defaults. Records absent from the archive are never
   deleted.
 
 Both policies are idempotent for records with matching IDs. If an ID is already
-owned by another account on the target server, Libre WebUI deterministically
+owned by another account on the target server, KING AGENT deterministically
 remaps it and every included reference to it. It never overwrites or reads
 another user's resource. References to excluded or unavailable resources, such
 as a persona from another installation, remain a documented exception: the
@@ -133,19 +133,19 @@ preflight reports that the session will be detached before import.
 
 The result shown in Settings reports created, overwritten, and skipped counts
 for folders, sessions, Notes, collections, and documents. After a successful
-import, Libre reloads preferences, chats, and folders and refreshes documents.
+import, KING AGENT reloads preferences, chats, and folders and refreshes documents.
 
 ## Older archives
 
 The importer accepts version 2 `libre-webui-user-data` archives and migrates
 them to version 3 during validation. Version 2 did not have an integrity digest
-and did not contain Notes, so Libre cannot verify its origin or recover Notes
+and did not contain Notes, so KING AGENT cannot verify its origin or recover Notes
 that were never exported. The preflight preview states both limitations.
 
 The importer also accepts the former `libre-webui-export` version `1.0` shape.
 That browser-generated format contained preferences and only the sessions
 loaded in that browser. Its `documents` array was always empty, and it did not
-contain folders, Notes, knowledge collections, or document chunks. Libre
+contain folders, Notes, knowledge collections, or document chunks. KING AGENT
 reports these migration limitations before import.
 
 ## HTTP endpoints

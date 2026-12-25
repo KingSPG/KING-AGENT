@@ -1,7 +1,7 @@
 ---
 sidebar_position: 68
 title: 'Decision Models'
-description: 'Use decision models in Libre WebUI: typed yes/no, choice, and score answers with probabilities, from Ollama, llama.cpp, Baseten, OpenRouter, OpenAI, and Gemini.'
+description: 'Use decision models in KING AGENT: typed yes/no, choice, and score answers with probabilities, from Ollama, llama.cpp, Baseten, OpenRouter, OpenAI, and Gemini.'
 slug: /DECISION_MODELS
 keywords:
   [
@@ -36,7 +36,7 @@ moderation, and checking a draft against a rubric. They cannot write.
 
 ## Where decision models come from
 
-| Provider   | How Libre WebUI finds them                                   | API                         |
+| Provider   | How KING AGENT finds them                                   | API                         |
 | ---------- | ------------------------------------------------------------ | --------------------------- |
 | Ollama     | Installed models with the `decision` capability              | `POST /v1/systemone`        |
 | llama.cpp  | Models whose listing reports the `decisions` output modality | `POST /v1/systemone`        |
@@ -105,7 +105,7 @@ curl https://your-instance/api/decisions \
 
 Add `providerType` and `providerId` to pick a provider's model, for example
 `"providerType": "plugin", "providerId": "baseten"`. `images` takes up to four
-PNG, JPEG, or WebP images as base64 or data URLs. Libre WebUI translates the
+PNG, JPEG, or WebP images as base64 or data URLs. KING AGENT translates the
 request to each provider's format and returns the same answer shape from all
 of them, with the token usage the provider reported.
 `GET /api/decisions/models` lists the decision models your account can reach.

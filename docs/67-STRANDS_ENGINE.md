@@ -1,7 +1,7 @@
 ---
 sidebar_position: 67
 title: 'Strands Engine'
-description: 'Run the embedded Strands agent engine on the models Libre WebUI already serves: persistent sessions on the Strands page, a Strands entry in Chat, and a Strands engine for Work.'
+description: 'Run the embedded Strands agent engine on the models KING AGENT already serves: persistent sessions on the Strands page, a Strands entry in Chat, and a Strands engine for Work.'
 slug: /STRANDS_ENGINE
 keywords:
   [
@@ -19,14 +19,14 @@ keywords:
 
 # Strands Engine
 
-Libre WebUI embeds an agent engine built on the open-source
+KING AGENT embeds an agent engine built on the open-source
 [Strands Agents harness](https://github.com/strands-agents/harness-sdk)
 (`@strands-agents/harness` 0.1.1 on `@strands-agents/sdk` 1.19.0). It runs
-inside the Libre WebUI backend process, so there is no separate daemon to
+inside the KING AGENT backend process, so there is no separate daemon to
 install. The SDK is loaded the first time the engine is used; a server with
 Strands switched off never loads it.
 
-The engine drives the models Libre WebUI already serves:
+The engine drives the models KING AGENT already serves:
 
 - Ollama models, when Ollama is enabled
 - models from active chat or completion provider plugins
@@ -101,7 +101,7 @@ a Strands entry as the task model for titles and thinking summaries.
 
 ## Work
 
-In the Work composer, choose **Libre WebUI** or **Strands** in the **Engine**
+In the Work composer, choose **KING AGENT** or **Strands** in the **Engine**
 control and pick the model separately. With **Strands**, a Strands agent plans
 each step, and Work executes the tools it asks for in the Work sandbox under
 Work's normal approval policy. Work stays authoritative for the transcript,

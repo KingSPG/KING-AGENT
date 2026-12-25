@@ -289,7 +289,7 @@
           "file": "docs/42-SPEECH_TO_TEXT.md",
           "patterns": [
             "Select a named provider explicitly to use provider-backed STT\\.",
-            "Libre inserts the returned transcript into the\\s+composer\\."
+            "KING AGENT inserts the returned transcript into the\\s+composer\\."
           ]
         }
       ],

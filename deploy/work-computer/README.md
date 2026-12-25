@@ -1,4 +1,4 @@
-# Libre Work Computer image
+# KING AGENT Work Computer image
 
 A GUI-capable variant of the Work sandbox: a virtual desktop (Xvfb +
 openbox with a tint2 dock), Chromium, and a loopback-only VNC server bridged to a WebSocket

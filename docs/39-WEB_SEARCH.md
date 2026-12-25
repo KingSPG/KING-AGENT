@@ -17,14 +17,14 @@ keywords:
 
 # Web Search
 
-Libre WebUI can search the web and hand the results to your models without
-requiring a Libre WebUI vendor account or a commercial search API integration.
+KING AGENT can search the web and hand the results to your models without
+requiring a KING AGENT vendor account or a commercial search API integration.
 Search runs through a [SearXNG](https://docs.searxng.org/) instance chosen by
 the administrator. SearXNG then sends queries to the public search engines it
 aggregates; those engines can observe the request from the SearXNG deployment
 and apply their own logging, retention, and network policies.
 
-Like every dual-use capability in Libre WebUI, it ships **off**. An
+Like every dual-use capability in KING AGENT, it ships **off**. An
 administrator turns it on once; until then no search UI exists anywhere.
 
 ## How it works
@@ -46,7 +46,7 @@ exists:
      the web for this message** in the **+** menu once a conversation has
      started. While it is on, the globe shows in the toolbar; click it to
      turn search off. The session model plans focused keyword queries with
-     optional freshness and category hints. If planning fails, Libre falls
+     optional freshness and category hints. If planning fails, KING AGENT falls
      back to the raw message. Results enter the prompt as context and the
      reply shows numbered **source chips**. This works with models that do
      not support tool calls.
@@ -105,9 +105,9 @@ survives restarts and takes effect immediately without redeploying.
 ## Privacy and scope
 
 - Searches run **server-side**. Browsers never contact SearXNG directly.
-  Libre WebUI itself needs no search-provider account, although a custom
+  KING AGENT itself needs no search-provider account, although a custom
   SearXNG deployment may configure engines with their own credentials.
-- Search terms leave the Libre WebUI process for SearXNG and then the selected
+- Search terms leave the KING AGENT process for SearXNG and then the selected
   upstream engines. Self-hosting the gateway controls that hop; it does not
   make public web search local or anonymous by itself.
 - Result text is bounded before it reaches model context (500 characters per

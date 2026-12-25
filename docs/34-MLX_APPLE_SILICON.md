@@ -1,7 +1,7 @@
 ---
 sidebar_position: 13
 title: 'MLX LM on Apple Silicon'
-description: 'Run a local OpenAI-compatible MLX server on macOS and connect it to Libre WebUI.'
+description: 'Run a local OpenAI-compatible MLX server on macOS and connect it to KING AGENT.'
 slug: /MLX_APPLE_SILICON
 keywords:
   [
@@ -19,7 +19,7 @@ keywords:
 
 # MLX LM on Apple Silicon
 
-Libre WebUI includes an **MLX LM (Apple Silicon)** plugin for running
+KING AGENT includes an **MLX LM (Apple Silicon)** plugin for running
 MLX-formatted language models directly on an M-series Mac. The plugin connects
 to a local OpenAI-compatible HTTP server.
 
@@ -38,7 +38,7 @@ model runs on [MLX LM](https://github.com/ml-explore/mlx-lm)'s own server.
 ## Architecture
 
 ```text
-Libre WebUI in native development mode
+KING AGENT in native development mode
   frontend http://localhost:5173
   backend  http://localhost:3001
                   |
@@ -63,7 +63,7 @@ conflicts with the packaged `npx libre-webui` server.
   MLX 0.32.0 publishes no wheels after Python 3.14. `uv` picks a matching
   Python on its own.
 - Enough unified memory for the selected model, its KV cache, and macOS.
-- Libre WebUI running natively. The source development workflow is the simplest
+- KING AGENT running natively. The source development workflow is the simplest
   setup because both backends can use the Mac loopback interface.
 
 Ternary Bonsai 2.5 is about 8.6 GB on disk and needs more memory while
@@ -95,7 +95,7 @@ The script:
 
 The server is held to this one model. A request naming any other model or an
 adapter gets `404`, so nothing a client sends can make it download or run other
-code. Browser access is limited to the Libre WebUI development origins, as with
+code. Browser access is limited to the KING AGENT development origins, as with
 `mlx_lm.server`.
 
 Inspect the resolved launch without loading anything:
@@ -127,7 +127,7 @@ uv run server.py --model ./bonsai-25-mlx --trust-remote-code
 ```
 
 When you serve a local directory, add that same path to the plugin's
-`model_map` (see [Connect Libre WebUI](#connect-libre-webui)), because the
+`model_map` (see [Connect KING AGENT](#connect-libre-webui)), because the
 server answers only to the name it was started with.
 
 ## Other MLX Models
@@ -189,9 +189,9 @@ The server also supports streaming Server-Sent Events when `"stream": true`.
 With thinking on, the reasoning arrives in a separate `reasoning` field ahead
 of the answer.
 
-## Connect Libre WebUI
+## Connect KING AGENT
 
-From the Libre WebUI repository root:
+From the KING AGENT repository root:
 
 ```bash
 npm install
@@ -211,7 +211,7 @@ The built-in model list includes:
 
 - `prism-ml/Ternary-Bonsai-2.5-27B-mlx-2bit`
 
-The model selected in Libre WebUI must match a model available to the MLX
+The model selected in KING AGENT must match a model available to the MLX
 server. To use another checkpoint, export or copy `plugins/mlx-lm.json`, add the
 repository ID to `model_map`, and import the edited definition from
 **Settings > Plugins**.
@@ -229,7 +229,7 @@ Ternary Bonsai 2.5 ships these sampling settings in its
 | Top P       | `0.95` |
 | Top K       | `20`   |
 
-Libre WebUI sends temperature and Top P through the plugin. The example server
+KING AGENT sends temperature and Top P through the plugin. The example server
 applies the pack's Top K to every request that does not set its own.
 
 The model declares `262144` maximum positions. The prompt and generated output
@@ -239,7 +239,7 @@ can be generated even though the server allowance is set to the model maximum.
 ## Thinking
 
 Ternary Bonsai 2.5 reasons before it answers unless told not to, and the example
-server keeps that default. Libre WebUI's thinking control reaches the model:
+server keeps that default. KING AGENT's thinking control reaches the model:
 turning thinking off skips the reasoning, which also keeps short side tasks
 such as follow-up suggestions and titles fast. The plugin sends the switch in
 the form both servers read (`enable_thinking` for mlx-vlm and
@@ -266,10 +266,10 @@ model whose MLX card explicitly documents tool use.
 
 ## Docker Networking
 
-Native Libre WebUI development is recommended. A container cannot reach the
+Native KING AGENT development is recommended. A container cannot reach the
 Mac's `127.0.0.1`.
 
-If Libre WebUI runs in Docker:
+If KING AGENT runs in Docker:
 
 1. Start the server with `--host 0.0.0.0`.
 2. Use a private Mac LAN address such as
@@ -303,7 +303,7 @@ The Python in use is newer than 3.14. `uv run server.py` picks a supported
 version by itself; for a virtual environment, create it with `python3.13` or
 another version from 3.11 to 3.14.
 
-**Libre WebUI shows the model but requests fail**
+**KING AGENT shows the model but requests fail**
 
 Verify the same model ID works directly:
 
@@ -316,7 +316,7 @@ server answers `404` for any model name other than the one it was started with.
 
 **Address already in use**
 
-Keep Libre WebUI on its normal port and move MLX:
+Keep KING AGENT on its normal port and move MLX:
 
 ```bash
 uv run server.py --port 8082

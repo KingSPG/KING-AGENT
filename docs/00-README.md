@@ -1,13 +1,13 @@
 ---
 sidebar_position: 1
-title: 'Libre WebUI'
-description: 'Install Libre WebUI, give models governed tools and cited knowledge, collaborate with a team, create with voice and media, and operate a production deployment.'
+title: 'KING AGENT'
+description: 'Install KING AGENT, give models governed tools and cited knowledge, collaborate with a team, create with voice and media, and operate a production deployment.'
 slug: /
 hide_title: true
 hide_table_of_contents: true
 keywords:
   [
-    libre webui,
+    king agent,
     ollama,
     local ai,
     self-hosted ai,
@@ -26,16 +26,16 @@ import CodeBlock from '@theme/CodeBlock';
 
 <div className="docs-landing">
   <header>
-    <p className="docs-landing__eyebrow">Libre WebUI</p>
+    <p className="docs-landing__eyebrow">KING AGENT</p>
     <h1 className="docs-landing__title">Make whatever comes next.</h1>
     <p className="docs-landing__lede">
-      {"Run Libre WebUI on infrastructure you control. Give supported models governed tools, ground answers in cited documents, work with a team, speak in turn-based voice mode, create and edit media, and carry the same workspace from a laptop to a multi-replica deployment."}
+      {"Run KING AGENT on infrastructure you control. Give supported models governed tools, ground answers in cited documents, work with a team, speak in turn-based voice mode, create and edit media, and carry the same workspace from a laptop to a multi-replica deployment."}
     </p>
     <div className="docs-landing__actions">
       <a className="docs-landing__primary" href="/QUICK_START">
-        {"Install Libre WebUI"}
+        {"Install KING AGENT"}
       </a>
-      <a className="docs-landing__secondary" href="https://demo.librewebui.org">
+      <a className="docs-landing__secondary" href="https://demo.kingagent.ai">
         {"Try the demo"}
       </a>
       <a
@@ -46,7 +46,7 @@ import CodeBlock from '@theme/CodeBlock';
       </a>
     </div>
     <div className="docs-landing__command-block">
-      <p className="docs-landing__command-label">One command, no Libre WebUI vendor account</p>
+      <p className="docs-landing__command-label">One command, no KING AGENT vendor account</p>
       <div className="docs-landing__command">
         <CodeBlock language="bash">npx libre-webui@latest</CodeBlock>
       </div>
@@ -68,7 +68,7 @@ import CodeBlock from '@theme/CodeBlock';
           {"Run one command, use a local Ollama model or a supported provider, and keep deployment choices in your hands."}
         </p>
         <a className="docs-landing-card__link" href="/QUICK_START">
-          {"Install Libre WebUI"}
+          {"Install KING AGENT"}
         </a>
       </article>
 
@@ -270,6 +270,24 @@ import CodeBlock from '@theme/CodeBlock';
           <li><a href="/TROUBLESHOOTING">Troubleshooting</a></li>
           <li><a href="/CHARTER">Community and Ethical Charter</a></li>
           <li><a href="/COPYRIGHT">Copyright and License</a></li>
+        </ul>
+      </div>
+
+      <div className="docs-landing-path">
+        <h3>KING AGENT repository &amp; native apps</h3>
+        <p>{"Explore the core repository documents, multi-OS Electron and Python packages, runtime containers, and optional example model servers."}</p>
+        <ul>
+          <li><a href="../README.md">Project Overview (README)</a></li>
+          <li><a href="../king-agent-apps/README.md">KING AGENT Desktop &amp; Mobile Apps (.exe, .image, .AppImage, .dmg, .apk)</a></li>
+          <li><a href="./index.html">KING AGENT Landing Page</a></li>
+          <li><a href="../DESIGN.md">Design System (DESIGN.md)</a></li>
+          <li><a href="../SECURITY.md">Security Policy (SECURITY.md)</a></li>
+          <li><a href="../CONTRIBUTING.md">Contributing Guide (CONTRIBUTING.md)</a></li>
+          <li><a href="../CONTRIBUTORS.md">Contributors (CONTRIBUTORS.md)</a></li>
+          <li><a href="../CHANGELOG.md">Changelog (CHANGELOG.md)</a></li>
+          <li><a href="../AGENTS.md">Workspace Engineering Rules (AGENTS.md)</a></li>
+          <li><a href="../deploy/work-computer/README.md">Work Computer Container Image</a></li>
+          <li><a href="../examples/mlx-lm-server/README.md">Example MLX &amp; Speech Servers</a></li>
         </ul>
       </div>
     </div>

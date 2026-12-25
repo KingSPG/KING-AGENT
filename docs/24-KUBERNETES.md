@@ -1,14 +1,14 @@
 ---
 sidebar_position: 24
 title: 'Kubernetes'
-description: 'Deploy Libre WebUI on Kubernetes with Helm.'
+description: 'Deploy KING AGENT on Kubernetes with Helm.'
 slug: /KUBERNETES
-keywords: [libre webui kubernetes, helm chart, k8s deployment]
+keywords: [king agent kubernetes, helm chart, k8s deployment]
 ---
 
 # Kubernetes
 
-Libre WebUI ships a Helm chart under `helm/libre-webui`.
+KING AGENT ships a Helm chart under `helm/libre-webui`.
 
 ## Work on Kubernetes
 
@@ -62,7 +62,7 @@ is unnecessary.
 helm install libre-webui oci://ghcr.io/libre-webui/charts/libre-webui
 ```
 
-The default chart deploys Libre WebUI with persistent storage and a bundled
+The default chart deploys KING AGENT with persistent storage and a bundled
 Ollama service. The 0.14.1 transition is pinned to its verified
 multi-architecture image digest; subsequent charts default to the matching
 semantic `appVersion` image. Set `image.tag` or `image.digest` explicitly only
@@ -73,7 +73,7 @@ The default `solo` profile accepts `replicaCount: 0` for a deliberate suspension
 or `replicaCount: 1` for normal operation. It rejects larger values and the
 HorizontalPodAutoscaler because SQLite, local files, and process-local
 coordination are not safe behind multiple pods. A zero-replica release
-provisions its control-plane resources but serves no Libre WebUI traffic.
+provisions its control-plane resources but serves no KING AGENT traffic.
 
 For multiple replicas, configure the complete `team` profile. It uses
 PostgreSQL/PGVector, S3-compatible blob storage, Redis, and a separate durable
@@ -150,7 +150,7 @@ served, but the worker continues processing queued durable work.
 
 ### Team upgrades and schema compatibility
 
-Libre supports an exact-schema-version policy, not mixed-version or zero-downtime
+KING AGENT supports an exact-schema-version policy, not mixed-version or zero-downtime
 database upgrades. The application and external-worker Deployments each use
 `Recreate`, which prevents old and new pods from overlapping within that one
 Deployment. Kubernetes does not coordinate the two Deployments as a single
@@ -246,10 +246,10 @@ isolation.
 
 ## Persistence
 
-Keep the Libre WebUI data PVC and Ollama model PVC on persistent storage. Back up the Libre WebUI data volume and the encryption key together.
+Keep the KING AGENT data PVC and Ollama model PVC on persistent storage. Back up the KING AGENT data volume and the encryption key together.
 
 Work task workspaces live in their own PVCs in the sandbox namespace, not in
-the Libre WebUI data PVC. Complete Work recovery needs both the database
+the KING AGENT data PVC. Complete Work recovery needs both the database
 (task ownership, resource names, runs) and those PVCs; back them up together
 under the same policy.
 
@@ -268,7 +268,7 @@ helm upgrade libre-webui \
 
 `TRUST_PROXY` is an exact hop count, not a boolean. Its safe chart default is
 `0`, which ignores forwarded client addresses. Use `1` only when one ingress
-proxy connects directly to Libre; count every trusted load balancer or proxy
+proxy connects directly to KING AGENT; count every trusted load balancer or proxy
 hop in a longer fixed chain and keep the Service unreachable around that
 chain. A count that is too small groups clients under a proxy address and can
 exhaust shared login limits; a count that is too large can trust a

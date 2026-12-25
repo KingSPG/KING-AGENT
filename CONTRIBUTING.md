@@ -1,6 +1,6 @@
-# Contributing to Libre WebUI
+# Contributing to KING AGENT
 
-Thanks for wanting to help. Libre WebUI is Apache 2.0 with **no CLA** — your
+Thanks for wanting to help. KING AGENT is Apache 2.0 with **no CLA** — your
 contribution stays under the same license everyone else gets.
 
 ## Quick start
@@ -36,7 +36,7 @@ the approach before you invest time.
 | ----------- | ----------------------------------------------------- |
 | `frontend/` | React + Vite + Tailwind + zustand                     |
 | `backend/`  | Express + SQLite/PostgreSQL persistence               |
-| `docs/`     | User documentation (published to docs.librewebui.org) |
+| `docs/`     | User documentation (published to docs.kingagent.ai) |
 | `scripts/`  | Release tooling and the node test suites              |
 | `deploy/`   | Docker Compose profiles and deployment examples       |
 | `helm/`     | Helm chart                                            |
@@ -86,4 +86,4 @@ Please don't open public issues for security problems — see
 
 - [GitHub Discussions](https://github.com/libre-webui/libre-webui/discussions)
   for questions and ideas
-- [Documentation](https://docs.librewebui.org) for how things work
+- [Documentation](https://docs.kingagent.ai) for how things work

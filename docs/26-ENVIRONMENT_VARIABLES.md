@@ -1,11 +1,11 @@
 ---
 sidebar_position: 26
 title: 'Environment Variables'
-description: 'Supported backend and frontend environment variables in Libre WebUI.'
+description: 'Supported backend and frontend environment variables in KING AGENT.'
 slug: /ENVIRONMENT_VARIABLES
 keywords:
   [
-    libre webui environment variables,
+    king agent environment variables,
     configuration,
     env,
     docker env,
@@ -17,7 +17,7 @@ keywords:
 # Environment Variables
 
 This page lists the supported operator-facing environment variables read by
-the current Libre WebUI backend, frontend, and maintenance scripts. Internal
+the current KING AGENT backend, frontend, and maintenance scripts. Internal
 test-only canaries are intentionally omitted.
 
 ## Backend Server
@@ -115,7 +115,7 @@ dependencies must be selected together.
 | `VECTOR_STORE_BACKEND`               | `embedded` with SQLite                 | Select encrypted `embedded` vectors or `pgvector`                                                                          |
 | `COORDINATION_BACKEND`               | `local` in solo; `redis` in team       | Select process-local or Redis coordination                                                                                 |
 | `REDIS_URL`                          | unset                                  | `redis:` or `rediss:` URL, required with Redis coordination                                                                |
-| `REDIS_KEY_PREFIX`                   | `libre`                                | 1-64 character namespace for Libre coordination keys                                                                       |
+| `REDIS_KEY_PREFIX`                   | `libre`                                | 1-64 character namespace for KING AGENT coordination keys                                                                       |
 | `REDIS_CONNECT_TIMEOUT_MS`           | `5000`                                 | Initial Redis connection timeout, capped at 60 seconds                                                                     |
 | `JOB_WORKER_MODE`                    | `embedded` in solo; `external` in team | Run handlers in the app or in the standalone shared worker                                                                 |
 | `RESOURCE_LEASE_TTL_MS`              | `30000`                                | Coordination lease TTL for durable-job resource ownership (5000-300000; startup fails outside the range)                   |
@@ -135,7 +135,7 @@ dependencies must be selected together.
 | `S3_SECRET_ACCESS_KEY`               | SDK credential chain                   | Required when an explicit access key is set                                                                                |
 | `S3_SESSION_TOKEN`                   | unset                                  | Optional token accompanying explicit S3 credentials                                                                        |
 | `S3_FORCE_PATH_STYLE`                | `false`                                | Set `true` for services that require path-style addressing                                                                 |
-| `S3_BLOB_PREFIX`                     | `libre/blobs`                          | Opaque bucket-key prefix owned by Libre                                                                                    |
+| `S3_BLOB_PREFIX`                     | `libre/blobs`                          | Opaque bucket-key prefix owned by KING AGENT                                                                                    |
 
 When the versioned storage key map is absent, storage adapters use the existing
 `ENCRYPTION_KEY` as key ID `legacy`; when it is also absent, they read the
@@ -152,7 +152,7 @@ In team mode, HTTP rate limits, chat/WebSocket connections, STT/TTS/audio
 provider work, archive imports, and Work terminal sessions use Redis-backed
 shared admission. Capacities apply across all replicas rather than once per
 process. Admission and renewable-permit failures return `503` or abort the
-in-flight operation; Libre never falls back to an independent local counter.
+in-flight operation; KING AGENT never falls back to an independent local counter.
 See [Platform Foundation](./45-PLATFORM_FOUNDATION.md).
 
 The bundled team Compose profile and Helm chart forward every team platform
@@ -327,7 +327,7 @@ signature-checked ID token. Identities are linked on the stable `sub` claim.
 | `OIDC_ALLOWED_EMAIL_DOMAINS` | unset                            | Comma list; when set, a verified email in one of these domains is required             |
 | `OIDC_GROUP_CLAIM`           | `groups`                         | ID-token claim holding group names                                                     |
 | `OIDC_ADMIN_GROUPS`          | unset                            | Comma list; when set, the admin role follows claim membership on every login           |
-| `OIDC_SYNC_GROUPS`           | `false`                          | `true` reconciles Libre group memberships with the group claim on every login          |
+| `OIDC_SYNC_GROUPS`           | `false`                          | `true` reconciles KING AGENT group memberships with the group claim on every login          |
 
 OIDC is enabled only when the issuer URL, client id, and client secret are all
 present. An email already used by an unlinked local account is rejected rather
@@ -369,7 +369,7 @@ proxy controls.
 | `HUGGINGFACE_CLIENT_SECRET` | Hugging Face OAuth client secret   |
 | `HUGGINGFACE_CALLBACK_URL`  | Hugging Face callback URL override |
 
-If callback URLs are not set, Libre WebUI builds defaults from `BASE_URL`.
+If callback URLs are not set, KING AGENT builds defaults from `BASE_URL`.
 
 ## Ollama
 
@@ -403,7 +403,7 @@ the switch on, and each user still opts in per notification kind under
 | `SMTP_SECURITY`                | `starttls`                 | `starttls` (upgrade a plain connection), `tls` (implicit TLS), or `none` (trusted network)   |
 | `SMTP_USER`                    | unset                      | Authentication user; leave unset for a relay that accepts mail without signing in            |
 | `SMTP_PASSWORD`                | unset                      | Authentication password; a password saved in the UI is stored encrypted and takes precedence |
-| `SMTP_FROM`                    | unset                      | Sender, for example `Libre WebUI <notifications@example.com>`                                |
+| `SMTP_FROM`                    | unset                      | Sender, for example `KING AGENT <notifications@example.com>`                                |
 | `SMTP_TLS_REJECT_UNAUTHORIZED` | `true`                     | Set to `false` only for a relay with a self-signed certificate                               |
 | `BASE_URL`                     | unset                      | Public URL of the instance, used for the links inside messages                               |
 
@@ -416,7 +416,7 @@ the switch on, and each user still opts in per notification kind under
 ## Work Runtime
 
 These variables configure Work execution on the machine or Kubernetes cluster
-running the Libre WebUI backend. Docker is the default runtime; the Helm chart
+running the KING AGENT backend. Docker is the default runtime; the Helm chart
 selects Kubernetes when `work.enabled=true`.
 
 | Variable                              | Default                                                                                       | Purpose                                                                                                                                       |
@@ -489,7 +489,7 @@ through symlinks before they are checked against the roots, and folders such as
 
 Agent CLI models expose coding agents already installed on the server (`claude`,
 `codex`) as selectable chat models, so a subscription agent can answer without an
-API key. Only administrators see them, the CLI runs as the Libre WebUI server
+API key. Only administrators see them, the CLI runs as the KING AGENT server
 user, and it inherits that user's agent credentials — treat it as equivalent to
 granting shell access to those agents.
 
@@ -514,7 +514,7 @@ Docker CLI, which understands those endpoints on its own. On Kubernetes, the
 terminal uses the Pod exec subresource and does not use a Docker endpoint.
 
 Work reads these values when the backend starts. The preview port is internal to
-the task container; Libre WebUI publishes it to a dynamically assigned loopback
+the task container; KING AGENT publishes it to a dynamically assigned loopback
 port rather than exposing this value directly on every host interface.
 
 Keep the runtime image pinned to a reviewed version or digest. Increasing
@@ -605,7 +605,7 @@ Users can also store provider credentials in the UI when per-user keys are
 preferred. Environment keys are used only with the routing and authentication
 projection of an unshadowed bundled definition. Imported definitions, writable
 definitions that reuse a bundled ID, and administrator-saved custom routes
-require a credential stored by that account. Libre WebUI will not attach an
+require a credential stored by that account. KING AGENT will not attach an
 environment key to those routes or expose it through discovery and availability
 checks. Trust comes from a compiled hash of each shipped manifest, so container
 layouts where the legacy and bundled plugin directories share a path remain
@@ -620,11 +620,11 @@ bundled route.
 For source launches, relative `PLUGINS_DIR` values resolve from the backend
 directory. The packaged launcher instead converts an explicitly configured
 relative value to a caller-absolute path before starting the backend. For
-compatibility, Libre also reads the deterministic `backend/plugins` directory
+compatibility, KING AGENT also reads the deterministic `backend/plugins` directory
 and historical locations selected by previous configurations. Move those
 definitions into `$DATA_DIR/plugins`; recovery reports legacy paths as external
 state and blocks a volume-only snapshot while custom definitions remain there.
-Plugin directories and JSON definitions must be physical regular entries—Libre
+Plugin directories and JSON definitions must be physical regular entries—KING AGENT
 does not follow plugin symlinks.
 
 ## Frontend
@@ -670,8 +670,8 @@ NODE_ENV=production
 PORT=3001
 SERVE_FRONTEND=true
 DATA_DIR=/data/libre-webui
-CORS_ORIGIN=https://librewebui.example
-BASE_URL=https://librewebui.example
+CORS_ORIGIN=https://kingagent.example
+BASE_URL=https://kingagent.example
 
 JWT_SECRET=replace-with-a-long-random-secret
 ENCRYPTION_KEY=replace-with-64-hex-characters
@@ -684,7 +684,7 @@ OLLAMA_MAX_CONTEXT=32768
 
 TURNSTILE_SITE_KEY=...
 TURNSTILE_SECRET_KEY=...
-TURNSTILE_EXPECTED_HOSTNAME=librewebui.example
+TURNSTILE_EXPECTED_HOSTNAME=kingagent.example
 ```
 
 ## Related Docs

@@ -867,7 +867,7 @@
           ]
         },
         "manifests": {
-          "notApplicable": "Personas are account resources persisted by Libre and do not use an installable or discovery manifest."
+          "notApplicable": "Personas are account resources persisted by KING AGENT and do not use an installable or discovery manifest."
         },
         "defaults": {
           "evidence": [
@@ -3359,7 +3359,7 @@
           ]
         },
         "manifests": {
-          "notApplicable": "Evaluations are account resources persisted by Libre and do not use an installable or discovery manifest."
+          "notApplicable": "Evaluations are account resources persisted by KING AGENT and do not use an installable or discovery manifest."
         },
         "defaults": {
           "evidence": [
@@ -4293,7 +4293,7 @@
         {
           "file": "docs/09-RAG_FEATURE.md",
           "patterns": [
-            "Document Chat lets Libre WebUI search uploaded documents",
+            "Document Chat lets KING AGENT search uploaded documents",
             "POST /api/documents/search"
           ]
         },
@@ -5170,7 +5170,7 @@
           ]
         },
         "manifests": {
-          "notApplicable": "Hub model metadata is remote API data; Libre defines no local installable manifest for the browser capability."
+          "notApplicable": "Hub model metadata is remote API data; KING AGENT defines no local installable manifest for the browser capability."
         },
         "defaults": {
           "evidence": [

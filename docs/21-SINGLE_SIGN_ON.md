@@ -5,7 +5,7 @@ description: 'Configure GitHub and Hugging Face OAuth or a generic OpenID Connec
 slug: /SINGLE_SIGN_ON
 keywords:
   [
-    libre webui sso,
+    king agent sso,
     openid connect,
     oidc,
     github oauth,
@@ -18,7 +18,7 @@ keywords:
 
 # Single Sign-On
 
-Libre WebUI supports OAuth login with GitHub and Hugging Face, plus any OpenID Connect provider through the generic OIDC integration. OAuth users are still stored as local Libre WebUI users and receive the `user` role by default (OIDC can optionally map roles and groups from claims).
+KING AGENT supports OAuth login with GitHub and Hugging Face, plus any OpenID Connect provider through the generic OIDC integration. OAuth users are still stored as local KING AGENT users and receive the `user` role by default (OIDC can optionally map roles and groups from claims).
 
 ## GitHub OAuth
 
@@ -104,15 +104,15 @@ OIDC_ALLOWED_EMAIL_DOMAINS=example.com,example.org
 OIDC_GROUP_CLAIM=groups
 OIDC_ADMIN_GROUPS=libre-admins
 
-# Reconcile Libre group memberships with the group claim on every login
+# Reconcile KING AGENT group memberships with the group claim on every login
 OIDC_SYNC_GROUPS=true
 ```
 
 Identities are linked on the stable `sub` claim, so a renamed provider
-account keeps its Libre account. New users are created with `oidc_`-prefixed
+account keeps its KING AGENT account. New users are created with `oidc_`-prefixed
 usernames when registration allows it. An email already owned by an unlinked
 local account is rejected instead of silently merged. With
-`OIDC_SYNC_GROUPS=true`, membership of every Libre group whose name matches a
+`OIDC_SYNC_GROUPS=true`, membership of every KING AGENT group whose name matches a
 claim value is claim-driven for OIDC users — create matching groups from
 Settings → User Management → Groups first.
 
@@ -125,11 +125,11 @@ BASE_URL=https://your-domain.example
 CORS_ORIGIN=https://your-domain.example
 ```
 
-If callback URLs are not set explicitly, Libre WebUI builds defaults from `BASE_URL`.
+If callback URLs are not set explicitly, KING AGENT builds defaults from `BASE_URL`.
 
 ## Limits
 
-Libre WebUI does not currently expose SAML or SCIM provisioning. Domain allowlists and role/group mapping are available for the generic OIDC provider only; GitHub and Hugging Face users are always created with the `user` role and managed from the admin UI.
+KING AGENT does not currently expose SAML or SCIM provisioning. Domain allowlists and role/group mapping are available for the generic OIDC provider only; GitHub and Hugging Face users are always created with the `user` role and managed from the admin UI.
 
 ## Troubleshooting
 
@@ -139,7 +139,7 @@ Confirm the provider client ID and secret are set and the backend has restarted.
 
 **Provider rejects callback**
 
-The callback URL in the provider dashboard must exactly match the URL used by Libre WebUI.
+The callback URL in the provider dashboard must exactly match the URL used by KING AGENT.
 
 **User gets normal permissions**
 

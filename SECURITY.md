@@ -1,6 +1,6 @@
 # Security Policy
 
-Libre WebUI treats vulnerability reports as confidential until a fix and a
+KING AGENT treats vulnerability reports as confidential until a fix and a
 coordinated disclosure plan are ready.
 
 ## Supported versions
@@ -15,7 +15,7 @@ Do not open a public issue, discussion, or pull request for a suspected
 vulnerability. Use either:
 
 - [GitHub private vulnerability reporting](https://github.com/libre-webui/libre-webui/security/advisories/new)
-- Email: [security@kroonen.ai](mailto:security@kroonen.ai)
+- Email: [security@kingagent.ai](mailto:security@kingagent.ai)
 
 Include the affected version or commit, deployment model, reproduction steps,
 security impact, and any suggested mitigation. Remove secrets, personal data,
@@ -32,7 +32,7 @@ Reports about authentication, authorization, secret handling, cross-user data
 access, request forgery, injection, unsafe file processing, and sandbox escapes
 are in scope.
 
-Libre WebUI's Work feature can deliberately run administrator-approved commands
+KING AGENT's Work feature can deliberately run administrator-approved commands
 inside task containers. Local repository Compose files mount the Docker socket
 by default; the private remote profile requires its explicit Work override.
 Either arrangement grants the application root-equivalent control of that

@@ -1,16 +1,12 @@
-# Libre WebUI
+# KING AGENT
 
-**A local-first workspace for chat, private knowledge, artifacts, and isolated model-driven work.**
+**A local-first workspace for chat, private knowledge, artifacts, multi-OS desktop/mobile clients, and isolated model-driven work.**
 
-Self-hosted. Provider-flexible. Apache 2.0. No application telemetry.
+Self-hosted. Provider-flexible. No application telemetry. Copyright © 2026 KING AGENT.
 
-[![Latest release](https://img.shields.io/github/v/release/libre-webui/libre-webui?style=flat-square&label=release&color=2563eb)](https://github.com/libre-webui/libre-webui/releases)
-[![License](https://img.shields.io/badge/license-Apache--2.0-15803d?style=flat-square)](https://github.com/libre-webui/libre-webui/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/libre-webui/libre-webui?style=flat-square&label=stars&color=ff7b52)](https://github.com/libre-webui/libre-webui)
+![KING AGENT](../public/assets/aistudio/3e3cbf84-956e-4302-898f-56b1db813cc7_36820d68.jpg)
 
-![Libre WebUI](https://raw.githubusercontent.com/libre-webui/libre-webui/main/screenshot.png)
-
-Libre WebUI connects to local models through Ollama or to providers you choose. It includes document search, interactive artifacts, personas, multi-user access controls, image and speech providers, and task-scoped Work containers for model-driven file and command workflows.
+KING AGENT connects to local models through Ollama or to cloud and self-hosted providers you choose. It includes document search, interactive artifacts, personas, multi-user access controls, image and speech providers, Electron & Python native packages (`king-agent-apps/`), and task-scoped Work containers for model-driven file and command workflows.
 
 ## Start with Docker
 
@@ -24,7 +20,7 @@ docker compose up -d
 
 Open <http://localhost:8080>. The first account created on a fresh installation becomes the administrator; further registration remains disabled unless an administrator enables it deliberately.
 
-See the [Docker deployment documentation](https://docs.librewebui.org/DOCKER) for persistent secrets, HTTPS, backups, external Ollama, and GPU configuration.
+See the [Docker deployment documentation](https://docs.kingagent.ai/DOCKER) for persistent secrets, HTTPS, backups, external Ollama, and GPU configuration.
 
 > The repository's Compose files mount the Docker socket so Work can create isolated task containers. Docker socket access is root-equivalent access to the host. Remove that mount when Work is not required.
 
@@ -55,8 +51,8 @@ Images are published for Linux AMD64 and ARM64 to both Docker Hub and GitHub Con
 
 ## Links
 
-- [Website](https://librewebui.org)
-- [Documentation](https://docs.librewebui.org)
+- [Website](https://kingagent.ai)
+- [Documentation](https://docs.kingagent.ai)
 - [Source code](https://github.com/libre-webui/libre-webui)
 - [Release notes](https://github.com/libre-webui/libre-webui/releases)
 - [Security policy](https://github.com/libre-webui/libre-webui/security/policy)

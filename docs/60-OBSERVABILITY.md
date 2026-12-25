@@ -8,13 +8,13 @@ keywords: [observability, structured logs, opentelemetry, otlp, tracing, metrics
 
 # Observability
 
-Libre WebUI provides two operator-facing observability paths:
+KING AGENT provides two operator-facing observability paths:
 
 - structured application logs, written locally to standard output and error;
 - an optional OpenTelemetry exporter for HTTP requests, durable jobs, counters,
   and warning/error log records.
 
-Neither path sends telemetry to the Libre WebUI project. OpenTelemetry is off
+Neither path sends telemetry to the KING AGENT project. OpenTelemetry is off
 until an operator configures a collector endpoint. The administrator
 [System and Usage](./37-SYSTEM_MONITORING.md) pages are separate: they read
 diagnostics and model/provider usage from the deployment itself rather than
@@ -38,7 +38,7 @@ Each structured line carries:
 - the current request or durable-job correlation id when one exists; and
 - bounded structured details supplied by the caller.
 
-Every HTTP request receives an `X-Request-Id`. Libre accepts an incoming id only
+Every HTTP request receives an `X-Request-Id`. KING AGENT accepts an incoming id only
 when it is 8–64 characters of letters, digits, `.`, `_`, or `-`; otherwise it
 creates a UUID. The id is returned in the response and follows asynchronous
 work through the logging context. Access logs record the HTTP method, path,
@@ -69,7 +69,7 @@ Restrict access to logs and apply an operator-managed retention policy.
 
 ## Enable OpenTelemetry
 
-Libre exports OTLP/HTTP JSON directly, without adding an OpenTelemetry SDK
+KING AGENT exports OTLP/HTTP JSON directly, without adding an OpenTelemetry SDK
 dependency. Point it at the HTTP base URL of a collector that accepts the
 standard signal paths:
 
@@ -92,7 +92,7 @@ make dashboards easier to read.
 
 ## Exported signals
 
-| Signal | What Libre records |
+| Signal | What KING AGENT records |
 | ------ | ------------------ |
 | HTTP server spans | Method and path without query string, response status, duration, success/failure status, and request id |
 | HTTP counters | Monotonic request count by method and response-status class |
@@ -100,7 +100,7 @@ make dashboards easier to read.
 | Durable-job counters | Monotonic execution count by job type and outcome |
 | Log records | Redacted warning and error messages with logger scope plus request/job correlation ids |
 
-Spans are local finished spans. Libre does not currently propagate an incoming
+Spans are local finished spans. KING AGENT does not currently propagate an incoming
 OpenTelemetry trace parent, create parent/child span trees across services, or
 instrument browser rendering and every provider call. Model token and media
 usage belongs to the local [Usage Analytics](./37-SYSTEM_MONITORING.md) and

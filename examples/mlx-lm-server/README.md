@@ -1,6 +1,6 @@
-# MLX Server for Libre WebUI
+# MLX Server for KING AGENT
 
-This example serves an MLX model to a native Libre WebUI development
+This example serves an MLX model to a native KING AGENT development
 environment on Apple Silicon, bound to `127.0.0.1:8081`.
 
 The default model is
@@ -58,9 +58,9 @@ python server.py
 - It serves only that model. Requests naming another model or an adapter get
   `404`, and `/v1/models` lists the one model.
 - Browsers may call it only from the origins in `--allowed-origins` (the
-  Libre WebUI development server by default).
+  KING AGENT development server by default).
 - Thinking is on by default, as in the model's chat template. Requests turn it
-  off with `"enable_thinking": false`, which Libre WebUI's thinking control
+  off with `"enable_thinking": false`, which KING AGENT's thinking control
   sends. `--chat-template-args '{"enable_thinking":false}'` changes the default.
 - Requests that do not set their own sampling use the pack's generation config:
   temperature 1.0, Top P 0.95, Top K 20.
@@ -84,9 +84,9 @@ curl http://127.0.0.1:8081/v1/chat/completions \
   }'
 ```
 
-## Libre WebUI
+## KING AGENT
 
-Start Libre WebUI from the repository root with `npm run dev`, open
+Start KING AGENT from the repository root with `npm run dev`, open
 `http://localhost:5173`, then activate **MLX LM (Apple Silicon)** in
 **Settings > Plugins**. No API key is required. The plugin's endpoint is:
 
