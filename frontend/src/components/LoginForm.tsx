@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-hot-toast';
 import { useAuthStore } from '@/store/authStore';
 import { authApi, isMfaChallenge } from '@/utils/api';
+import { isHttpError } from '@/utils/api/client';
 import { session } from '@/utils/api/session';
 import type { MfaChallengeResponse } from '@/utils/api';
 import type { LoginResponse } from '@/types';
@@ -218,7 +219,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         );
       }
     } catch (error: unknown) {
-      logger.error('Login error:', error);
+      const status = isHttpError(error) ? error.response?.status : undefined;
+      if (
+        status === 400 ||
+        status === 401 ||
+        status === 403 ||
+        status === 429
+      ) {
+        logger.debug('Login rejected:', status);
+      } else {
+        logger.error('Login error:', error);
+      }
       const apiError = error as {
         response?: { data?: { code?: string; message?: string } };
       };
@@ -231,6 +242,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               'Your account is waiting for administrator approval.'
             )
         );
+      } else if (status === 401 && systemInfo?.hasUsers === false) {
+        showError(
+          t(
+            'auth.login.noAccountYet',
+            'No accounts exist yet. Please create your first account.'
+          ),
+          'credentials'
+        );
+      } else if (
+        status === 429 &&
+        typeof apiError.response?.data?.message === 'string' &&
+        apiError.response.data.message.trim()
+      ) {
+        showError(apiError.response.data.message, 'credentials');
       } else {
         showError(t('auth.login.checkCredentials'), 'credentials');
       }

@@ -140,7 +140,16 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <div className='relative z-10 space-y-1 font-mono text-[11px] text-ink-muted'>
-            <p>KING AGENT · Private AI Workspace</p>
+            <p className='flex flex-wrap items-center gap-2'>
+              <span>KING AGENT · Private AI Workspace</span>
+              <span aria-hidden='true'>·</span>
+              <Link
+                to='/overview'
+                className='underline-offset-2 transition-colors hover:text-ink hover:underline'
+              >
+                Overview
+              </Link>
+            </p>
             <p data-testid='app-version'>
               © 2026 KING AGENT. All rights reserved.
             </p>

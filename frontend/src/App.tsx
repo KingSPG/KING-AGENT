@@ -110,6 +110,7 @@ const PluginUsagePage = React.lazy(() => import('@/pages/PluginUsagePage'));
 const EvaluationsPage = React.lazy(() => import('@/pages/EvaluationsPage'));
 const SystemPage = React.lazy(() => import('@/pages/SystemPage'));
 const ArtifactDemoPage = React.lazy(() => import('@/pages/ArtifactDemoPage'));
+const LandingPage = React.lazy(() => import('@/pages/LandingPage'));
 const SettingsModal = React.lazy(() =>
   import('@/components/SettingsModal').then(module => ({
     default: module.SettingsModal,
@@ -706,75 +707,114 @@ const AppContent: React.FC = () => {
     <>
       {/* Show full layout only if system doesn't require auth or user is authenticated */}
       {!systemInfo.requiresAuth ? (
-        // No auth required - show full layout
-        <ShellLayout
-          sidebarOpen={sidebarOpen}
-          sidebarCompact={sidebarCompact}
-          onCloseSidebar={() => setSidebarOpen(false)}
-          showDemoBanner={isDemoMode && demoConfig.showBanner}
-          demoMessage={demoConfig.message}
-        >
-          <Routes>
-            <Route path='/' element={<HomePage />} />
-            <Route path='/chat' element={<ChatPage />} />
-            <Route path='/c/:sessionId' element={<ChatPage />} />
-            <Route path='/personas' element={<PersonasPage />} />
-            <Route path='/gallery' element={<GalleryPage />} />
-            <Route path='/notes' element={<NotesPage />} />
-            <Route path='/calendar' element={<CalendarPage />} />
-            <Route path='/automations' element={<AutomationsPage />} />
-            <Route path='/channels' element={<ChannelsPage />} />
-            <Route
-              path='/work'
-              element={
-                <ProtectedRoute requireWork={true}>
-                  <WorkPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path='/work/:taskId'
-              element={
-                <ProtectedRoute requireWork={true}>
-                  <WorkPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path='/strands'
-              element={
-                <ProtectedRoute requireStrands={true}>
-                  <StrandsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path='/usage'
-              element={
-                <ProtectedRoute requireAdmin={true}>
-                  <PluginUsagePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path='/evaluations' element={<EvaluationsPage />} />
-            <Route
-              path='/system'
-              element={
-                <ProtectedRoute requireAdmin={true}>
-                  <SystemPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path='/artifacts' element={<ArtifactDemoPage />} />
-            <Route path='/login' element={<LoginPage />} />
-            <Route path='*' element={<NotFoundPage />} />
-          </Routes>
-        </ShellLayout>
+        // No auth required - show full layout for workspace, standalone for /overview
+        <Routes>
+          <Route
+            path='/overview'
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <LandingPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path='/landing'
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <LandingPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path='/*'
+            element={
+              <ShellLayout
+                sidebarOpen={sidebarOpen}
+                sidebarCompact={sidebarCompact}
+                onCloseSidebar={() => setSidebarOpen(false)}
+                showDemoBanner={isDemoMode && demoConfig.showBanner}
+                demoMessage={demoConfig.message}
+              >
+                <Routes>
+                  <Route path='/' element={<HomePage />} />
+                  <Route path='/chat' element={<ChatPage />} />
+                  <Route path='/c/:sessionId' element={<ChatPage />} />
+                  <Route path='/personas' element={<PersonasPage />} />
+                  <Route path='/gallery' element={<GalleryPage />} />
+                  <Route path='/notes' element={<NotesPage />} />
+                  <Route path='/calendar' element={<CalendarPage />} />
+                  <Route path='/automations' element={<AutomationsPage />} />
+                  <Route path='/channels' element={<ChannelsPage />} />
+                  <Route
+                    path='/work'
+                    element={
+                      <ProtectedRoute requireWork={true}>
+                        <WorkPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path='/work/:taskId'
+                    element={
+                      <ProtectedRoute requireWork={true}>
+                        <WorkPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path='/strands'
+                    element={
+                      <ProtectedRoute requireStrands={true}>
+                        <StrandsPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path='/usage'
+                    element={
+                      <ProtectedRoute requireAdmin={true}>
+                        <PluginUsagePage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path='/evaluations' element={<EvaluationsPage />} />
+                  <Route
+                    path='/system'
+                    element={
+                      <ProtectedRoute requireAdmin={true}>
+                        <SystemPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path='/artifacts' element={<ArtifactDemoPage />} />
+                  <Route path='/login' element={<LoginPage />} />
+                  <Route path='*' element={<NotFoundPage />} />
+                </Routes>
+              </ShellLayout>
+            }
+          />
+        </Routes>
       ) : (
         // Auth required for full workspace management; guests can still chat
         // on the homepage and use Library & local Notes without signing in.
         <Routes>
           <Route path='/login' element={<LoginPage />} />
+          <Route
+            path='/overview'
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <LandingPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path='/landing'
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <LandingPage />
+              </Suspense>
+            }
+          />
           <Route
             path='/*'
             element={

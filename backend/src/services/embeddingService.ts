@@ -20,8 +20,10 @@ import {
   OllamaEmbeddingsRequest,
   OllamaEmbeddingsResponse,
   Plugin,
+  getErrorMessage,
 } from '../types/index.js';
 import ollamaService from './ollamaService.js';
+import { getOllamaRuntimeSettings } from './ollamaSettingsService.js';
 import pluginService from './pluginService.js';
 import { createLogger } from '../utils/logger.js';
 
@@ -93,23 +95,28 @@ class EmbeddingService {
     const models: EmbeddingModel[] = [];
 
     try {
-      const ollamaModels = await ollamaService.getModels();
-      for (const model of ollamaModels) {
-        if (!isLikelyEmbeddingModel(model.name)) {
-          continue;
-        }
+      if ((await getOllamaRuntimeSettings()).enabled) {
+        const ollamaModels = await ollamaService.getModels();
+        for (const model of ollamaModels) {
+          if (!isLikelyEmbeddingModel(model.name)) {
+            continue;
+          }
 
-        models.push({
-          id: model.name,
-          name: model.name,
-          description: `Ollama - ${model.details?.parameter_size || 'Unknown size'} - ${model.details?.family || 'Model'}`,
-          provider: 'ollama',
-          dimensions: 0,
-          isDetectedEmbedding: isLikelyEmbeddingModel(model.name),
-        });
+          models.push({
+            id: model.name,
+            name: model.name,
+            description: `Ollama - ${model.details?.parameter_size || 'Unknown size'} - ${model.details?.family || 'Model'}`,
+            provider: 'ollama',
+            dimensions: 0,
+            isDetectedEmbedding: isLikelyEmbeddingModel(model.name),
+          });
+        }
       }
     } catch (error) {
-      logger.warn('Failed to load Ollama embedding models:', error);
+      logger.debug(
+        'Ollama embedding models unavailable:',
+        getErrorMessage(error, 'Unknown error')
+      );
     }
 
     const plugins: Plugin[] = [];

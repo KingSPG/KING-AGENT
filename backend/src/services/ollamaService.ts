@@ -264,6 +264,9 @@ export class OllamaService {
   }
 
   async getModels(): Promise<OllamaModel[]> {
+    if (!this.enabled) {
+      return [];
+    }
     try {
       logger.debug('Fetching models from Ollama...');
       const response = await this.request<{ models?: OllamaModel[] }>(
@@ -275,7 +278,7 @@ export class OllamaService {
       return models;
     } catch (error: unknown) {
       if (isConnectionRefused(error)) {
-        logger.error(
+        logger.warn(
           'Cannot connect to Ollama. Please ensure Ollama is running with: ollama serve'
         );
         throw new Error(

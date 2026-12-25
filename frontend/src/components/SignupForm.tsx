@@ -155,7 +155,18 @@ export const SignupForm: React.FC<SignupFormProps> = ({
         showError(response.message || t('auth.signup.signupFailed'));
       }
     } catch (error) {
-      logger.error('Signup error:', error);
+      const status = isHttpError(error) ? error.response?.status : undefined;
+      if (
+        status === 400 ||
+        status === 401 ||
+        status === 403 ||
+        status === 409 ||
+        status === 429
+      ) {
+        logger.debug('Signup rejected:', status);
+      } else {
+        logger.error('Signup error:', error);
+      }
       const data = isHttpError<{
         message?: string;
         error?: string;

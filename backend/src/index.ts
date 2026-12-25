@@ -47,7 +47,7 @@ import { deferPreferencesUpdateJson } from './middleware/preferencesBody.js';
 import helmet from 'helmet';
 import { createServer } from 'http';
 import { join as pathJoin } from 'path';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { createHash } from 'crypto';
 
 import {
@@ -126,7 +126,10 @@ import { oidcOAuthService } from './services/simpleOidcOAuth.js';
 import { getSsoStartupMessages } from './utils/ssoStartup.js';
 import { encryptionService as _encryptionService } from './services/encryptionService.js';
 import { closePersistence, getPersistence } from './persistence/index.js';
-import { resolveFrontendDist } from './utils/packagePaths.js';
+import {
+  resolveAppPackageRoot,
+  resolveFrontendDist,
+} from './utils/packagePaths.js';
 import { registerWebSocketServer } from './websocketServer.js';
 import { createLogger } from './utils/logger.js';
 import {
@@ -682,6 +685,22 @@ if (
       standardHeaders: true,
       legacyHeaders: false,
     });
+
+    // Serve workspace media assets (such as the KING AGENT landing screenshot)
+    const packageRoot = resolveAppPackageRoot(import.meta.url);
+    const workspaceAistudioAssets = pathJoin(
+      packageRoot ?? process.cwd(),
+      'public',
+      'assets',
+      'aistudio'
+    );
+    if (existsSync(workspaceAistudioAssets)) {
+      app.use(
+        '/assets/aistudio',
+        staticRateLimiter,
+        express.static(workspaceAistudioAssets, { maxAge: '1h' })
+      );
+    }
 
     // Hashed bundles are served compressed with a one-year lifetime; the
     // shell (index.html, sw.js, manifest, icons) revalidates every time.

@@ -146,6 +146,16 @@ const handleApiError = async (error: HttpError): Promise<HttpResponse> => {
     throw error;
   }
 
+  const reqUrl = error.config?.url ?? '';
+  if (
+    (reqUrl === '/auth/login' || reqUrl === '/auth/signup') &&
+    response?.status &&
+    [400, 401, 403, 409, 429].includes(response.status)
+  ) {
+    logger.debug('Auth endpoint rejected request:', reqUrl, response.status);
+    throw error;
+  }
+
   logger.error('API Error:', error);
   throw error;
 };

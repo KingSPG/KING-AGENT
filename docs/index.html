@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KING AGENT — Self-Hosted AI Workspace &amp; Multi-OS Suite</title>
+    <meta
+      name="description"
+      content="KING AGENT is a self-hosted AI workspace for guest and authenticated chat, isolated coding sandboxes, document retrieval, automations, and Electron/Python desktop and mobile apps."
+    />
+    <meta property="og:title" content="KING AGENT — Self-Hosted AI Workspace" />
+    <meta
+      property="og:description"
+      content="Build, research, and automate across Web, Windows, Linux, macOS, and Android with complete ownership over your models and data."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0b10;
+        --surface: #11131c;
+        --surface-elevated: #171a26;
+        --ink: #f4f5f9;
+        --ink-muted: #9da3b6;
+        --ink-subtle: #6e7489;
+        --line: rgba(255, 255, 255, 0.09);
+        --line-strong: rgba(255, 255, 255, 0.18);
+        --accent: #4f46e5;
+        --accent-hover: #6366f1;
+        --accent-ink: #ffffff;
+        --code-bg: #07080c;
+        --max-w: 1200px;
+      }
+
+      html[data-theme='light'] {
+        --bg: #f6f7fb;
+        --surface: #ffffff;
+        --surface-elevated: #eef0f6;
+        --ink: #11131c;
+        --ink-muted: #4b5267;
+        --ink-subtle: #6b7287;
+        --line: rgba(17, 19, 28, 0.09);
+        --line-strong: rgba(17, 19, 28, 0.18);
+        --accent: #4338ca;
+        --accent-hover: #4f46e5;
+        --accent-ink: #ffffff;
+        --code-bg: #11131c;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .container {
+        width: 100%;
+        max-width: var(--max-w);
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Top Bar Contract: 3 zones separated by gap */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        backdrop-filter: blur(14px);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        height: 68px;
+      }
+
+      .brand {
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--ink-muted);
+      }
+
+      .nav-links a {
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .nav-links a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 6px;
+      }
+
+      .primary-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 8px 18px;
+        border-radius: 10px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .primary-cta:hover {
+        background: var(--accent-hover);
+      }
+
+      .primary-cta:focus-visible,
+      .secondary-btn:focus-visible,
+      .tab-btn:focus-visible,
+      .copy-btn:focus-visible {
+        outline: 2px solid var(--accent-hover);
+        outline-offset: 2px;
+      }
+
+      .secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 0.9rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .secondary-btn:hover {
+        border-color: var(--ink-muted);
+      }
+
+      /* Hero */
+      .hero {
+        padding: 72px 0 64px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.825rem;
+        color: var(--ink-muted);
+        margin-bottom: 18px;
+      }
+
+      .hero h1 {
+        margin: 0 0 18px;
+        max-width: 18ch;
+        font-size: clamp(2.25rem, 4.4vw, 3.75rem);
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        font-weight: 700;
+        text-wrap: balance;
+      }
+
+      .hero-lead {
+        max-width: 66ch;
+        margin: 0 0 28px;
+        color: var(--ink-muted);
+        font-size: 1.0625rem;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 44px;
+      }
+
+      .hero-media {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .hero-media img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        object-position: top center;
+      }
+
+      .media-fallback {
+        display: none;
+        padding: 64px 32px;
+        text-align: center;
+        background: linear-gradient(135deg, #131626, #0a0b10);
+        color: #f4f5f9;
+      }
+
+      /* Proof Strip */
+      .proof-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 24px;
+        padding: 40px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .proof-item dt {
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+
+      .proof-item dd {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--ink-muted);
+      }
+
+      /* Sections */
+      section.band {
+        padding: 72px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .section-head {
+        max-width: 68ch;
+        margin-bottom: 36px;
+      }
+
+      .section-kicker {
+        font-size: 0.825rem;
+        color: var(--ink-muted);
+        margin-bottom: 8px;
+      }
+
+      .section-head h2 {
+        margin: 0 0 12px;
+        font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+        line-height: 1.18;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--ink-muted);
+      }
+
+      /* Asymmetric Bento */
+      .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .bento-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 24px;
+      }
+
+      .bento-card.span-2 {
+        grid-column: span 2;
+      }
+
+      .bento-index {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        color: var(--ink-subtle);
+        margin-bottom: 10px;
+      }
+
+      .bento-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.15rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+
+      .bento-card p {
+        margin: 0 0 14px;
+        color: var(--ink-muted);
+        font-size: 0.94rem;
+      }
+
+      .bento-meta {
+        font-size: 0.8rem;
+        color: var(--ink-subtle);
+      }
+
+      /* Platform Switcher */
+      .tab-bar {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin-bottom: 24px;
+      }
+
+      .tab-btn {
+        min-height: 38px;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink-muted);
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+          color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .tab-btn[aria-selected='true'] {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      .platform-panel {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 24px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 28px;
+        align-items: start;
+      }
+
+      .platform-list {
+        margin: 16px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .platform-list li {
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+        font-size: 0.92rem;
+        color: var(--ink-muted);
+      }
+
+      .code-box {
+        background: var(--code-bg);
+        color: #e8ebf5;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.82rem;
+        line-height: 1.6;
+        overflow-x: auto;
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        color: #9da3b6;
+        font-size: 0.78rem;
+      }
+
+      .copy-btn {
+        min-height: 32px;
+        padding: 4px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: #f4f5f9;
+        font-family: inherit;
+        font-size: 0.76rem;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      /* Quick start grid */
+      .install-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .footer {
+        padding: 40px 0 56px;
+        color: var(--ink-muted);
+        font-size: 0.875rem;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .footer-links a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+
+      @media (max-width: 960px) {
+        .nav-links {
+          display: none;
+        }
+        .proof-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .bento-grid,
+        .platform-panel,
+        .install-grid {
+          grid-template-columns: 1fr;
+        }
+        .bento-card.span-2 {
+          grid-column: span 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#top" class="brand">KING AGENT</a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#capabilities">Capabilities</a>
+          <a href="#platforms">Platforms</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#quick-start">Quick Start</a>
+        </nav>
+        <a href="../README.md" class="primary-cta">Repository Guide</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container">
+          <div class="hero-meta">
+            <span>Self-Hosted AI Workspace</span>
+            <span aria-hidden="true">·</span>
+            <span>Guest Chat + Isolated Sandboxes</span>
+            <span aria-hidden="true">·</span>
+            <span>Web, Desktop &amp; Android</span>
+          </div>
+          <h1>One workspace for AI chat, isolated coding tasks, and desktop builds.</h1>
+          <p class="hero-lead">
+            KING AGENT brings multi-provider conversations, document retrieval,
+            notes, scheduled automations, and sandboxed Work environments into a
+            single private workspace—paired with Electron and Python clients for
+            Windows, Linux, macOS, and Android.
+          </p>
+          <div class="hero-actions">
+            <a href="#quick-start" class="primary-cta">Run Locally</a>
+            <a href="#platforms" class="secondary-btn">Explore Desktop &amp; Mobile</a>
+            <button type="button" class="secondary-btn" id="theme-toggle">
+              Switch Theme
+            </button>
+          </div>
+
+          <div class="hero-media">
+            <img
+              src="../public/assets/aistudio/3e3cbf84-956e-4302-898f-56b1db813cc7_36820d68.jpg"
+              alt="KING AGENT workspace interface showing sidebar navigation, quick actions, recent projects, and prompt composer"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'; document.getElementById('hero-fallback').style.display='block';"
+            />
+            <div id="hero-fallback" class="media-fallback">
+              <strong>KING AGENT Workspace</strong>
+              <p>Open <code>../public/assets/aistudio/3e3cbf84-956e-4302-898f-56b1db813cc7_36820d68.jpg</code> to preview the workspace screenshot.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="container">
+        <dl class="proof-strip">
+          <div class="proof-item">
+            <dt>2 Modes</dt>
+            <dd>Instant Guest Chat on launch plus full authenticated workspace control</dd>
+          </div>
+          <div class="proof-item">
+            <dt>20+ Providers</dt>
+            <dd>Gemini, OpenAI, Anthropic, DeepSeek, Groq, Ollama, and OpenAI-compatible APIs</dd>
+          </div>
+          <div class="proof-item">
+            <dt>4 Platforms</dt>
+            <dd>Web application plus dedicated Linux, Windows, macOS, and Android client packages</dd>
+          </div>
+          <div class="proof-item">
+            <dt>25 Locales</dt>
+            <dd>Full internationalization with Bengali, English, and right-to-left Arabic layouts</dd>
+          </div>
+        </dl>
+      </div>
+
+      <section id="capabilities" class="band">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-kicker">Core Workspace Capabilities</div>
+            <h2>Built for immediate guest chat and deep authenticated engineering.</h2>
+            <p>
+              Every surface stays accessible without telemetry or mandatory vendor lock-in,
+              scaling from a single-user local machine to an admin-approved team deployment.
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="bento-card span-2">
+              <div class="bento-index">01. Guest Chat &amp; Full Account Workspace</div>
+              <h3>Start chatting on arrival, then step into full workspace governance.</h3>
+              <p>
+                Visitors can hold live AI conversations on the homepage and organize local
+                notes immediately. Creating an administrator account activates persistent
+                history, project folders, provider configuration, and user approval controls.
+              </p>
+              <div class="bento-meta">
+                <span>Guest API</span>
+                <span aria-hidden="true">·</span>
+                <span>bcrypt + JWT Sessions</span>
+                <span aria-hidden="true">·</span>
+                <span>Admin Approval Queue</span>
+              </div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-index">02. Isolated Work</div>
+              <h3>Sandboxed tasks with files, terminal, and live preview.</h3>
+              <p>
+                Run multi-step coding and research tasks inside project-scoped environments
+                with diffs, bounded commands, and browser previews.
+              </p>
+              <div class="bento-meta">
+                <span>Local Driver</span>
+                <span aria-hidden="true">·</span>
+                <span>Docker / Kubernetes</span>
+              </div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-index">03. Document RAG &amp; Notes</div>
+              <h3>Hybrid search over uploaded documents and markdown notes.</h3>
+              <p>
+                Index PDF, Office, Markdown, HTML, and source files for cited answers
+                alongside revisioned personal notebooks.
+              </p>
+              <div class="bento-meta">
+                <span>SQLite / pgvector</span>
+                <span aria-hidden="true">·</span>
+                <span>AES-256-GCM Storage</span>
+              </div>
+            </article>
+
+            <article class="bento-card span-2">
+              <div class="bento-index">04. Personas, Automations &amp; Media</div>
+              <h3>Scheduled runs, custom assistants, voice, and image generation.</h3>
+              <p>
+                Define specialized personas with tailored prompts and memories, automate
+                recurring tasks directly into chat sessions, dictate with speech-to-text,
+                and review generated images in a unified gallery.
+              </p>
+              <div class="bento-meta">
+                <span>Scheduled Jobs</span>
+                <span aria-hidden="true">·</span>
+                <span>TTS &amp; STT</span>
+                <span aria-hidden="true">·</span>
+                <span>Artifacts Sandbox</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="platforms" class="band">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-kicker">Cross-Platform Distribution</div>
+            <h2>Electron and Python clients packaged in a dedicated suite.</h2>
+            <p>
+              Inspect each target inside <code>king-agent-apps/</code> to run from source
+              or build platform packages for Windows, Linux, macOS, and Android.
+            </p>
+          </div>
+
+          <div class="tab-bar" role="tablist" aria-label="Target platform options">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-platform="linux">
+              Linux (.AppImage / .image)
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="windows">
+              Windows (.exe)
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="macos">
+              macOS (.dmg)
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="android">
+              Android (.apk)
+            </button>
+          </div>
+
+          <div class="platform-panel" id="platform-panel">
+            <div>
+              <h3 id="platform-title">Linux Desktop — Native AppImage Launcher &amp; Self-Extracting Image</h3>
+              <p id="platform-desc">
+                Includes a compiled 64-bit ELF launcher alongside a self-extracting runnable
+                bundle and full Electron builder configuration.
+              </p>
+              <ul class="platform-list" id="platform-points">
+                <li>Artifact: king-agent-apps/dist/linux/KING-AGENT-linux-x64.AppImage</li>
+                <li>Bundle: king-agent-apps/dist/linux/KING-AGENT-linux-x64.image</li>
+                <li>Runtime: Electron 35 or Python 3 desktop GUI (pywebview / tkinter fallback)</li>
+              </ul>
+            </div>
+            <div>
+              <div class="code-box">
+                <div class="code-header">
+                  <span id="platform-cmd-label">Run or rebuild Linux package</span>
+                  <button type="button" class="copy-btn" data-copy-target="platform-cmd">
+                    Copy
+                  </button>
+                </div>
+                <pre id="platform-cmd" style="margin: 0; white-space: pre-wrap;">python3 king-agent-apps/build_all.py
+./king-agent-apps/dist/linux/KING-AGENT-linux-x64.image --url http://localhost:3000</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture" class="band">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-kicker">Engineering Architecture</div>
+            <h2>Strict separation between UI, API gateway, persistence, and sandboxes.</h2>
+          </div>
+          <div class="bento-grid">
+            <div class="bento-card">
+              <div class="bento-index">Frontend Stack</div>
+              <h3>React 19 + TypeScript + Vite</h3>
+              <p>
+                Zustand state stores, Tailwind CSS v4 tokens, accessible focus controls,
+                sandboxed HTML/SVG/code artifact previews, and 25 localization bundles.
+              </p>
+            </div>
+            <div class="bento-card">
+              <div class="bento-index">Backend &amp; Security</div>
+              <h3>Express 5 + SQLite / PostgreSQL</h3>
+              <p>
+                Parameterized repository layer, rate-limited auth routes, MFA/passkeys,
+                AES-256-GCM credential encryption, and OpenAI-compatible <code>/v1</code> endpoints.
+              </p>
+            </div>
+            <div class="bento-card">
+              <div class="bento-index">Native Packaging</div>
+              <h3>Electron 35 + Python 3.11+</h3>
+              <p>
+                Context-isolated Electron bridge, Python WebView/Tkinter fallback client,
+                PyInstaller spec, and Buildozer Android APK specification.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="quick-start" class="band">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-kicker">Quick Start</div>
+            <h2>Launch the workspace in two commands.</h2>
+            <p>
+              Requires Node.js 22.22+ and npm. Add your provider API keys in Settings or
+              enable Ollama for local inference.
+            </p>
+          </div>
+          <div class="install-grid">
+            <div class="code-box">
+              <div class="code-header">
+                <span>Development Server (Port 3000)</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-dev">
+                  Copy
+                </button>
+              </div>
+              <pre id="cmd-dev" style="margin: 0;">npm install
+npm run dev</pre>
+            </div>
+            <div class="code-box">
+              <div class="code-header">
+                <span>Production Build &amp; Multi-OS Package</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-prod">
+                  Copy
+                </button>
+              </div>
+              <pre id="cmd-prod" style="margin: 0;">npm run build
+python3 king-agent-apps/build_all.py
+npm start</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>Copyright © 2026 KING AGENT. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="../README.md">README</a>
+          <a href="../king-agent-apps/README.md">Desktop &amp; Mobile Guide</a>
+          <a href="./00-README.md">Documentation</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', function () {
+          const root = document.documentElement;
+          const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+        });
+
+        const platformData = {
+          linux: {
+            title: 'Linux Desktop — Native AppImage Launcher & Self-Extracting Image',
+            desc: 'Includes a compiled 64-bit ELF launcher alongside a self-extracting runnable bundle and full Electron builder configuration.',
+            points: [
+              'Artifact: king-agent-apps/dist/linux/KING-AGENT-linux-x64.AppImage',
+              'Bundle: king-agent-apps/dist/linux/KING-AGENT-linux-x64.image',
+              'Runtime: Electron 35 or Python 3 desktop GUI (pywebview / tkinter fallback)'
+            ],
+            cmdLabel: 'Run or rebuild Linux package',
+            cmd: 'python3 king-agent-apps/build_all.py\n./king-agent-apps/dist/linux/KING-AGENT-linux-x64.image --url http://localhost:3000'
+          },
+          windows: {
+            title: 'Windows Desktop — Electron NSIS / Portable & PyInstaller (.exe)',
+            desc: 'Preconfigured Electron Builder NSIS/portable targets and a PyInstaller spec for compiling native signed Windows executables.',
+            points: [
+              'Package: king-agent-apps/dist/windows/KING-AGENT-Setup-win-x64.exe',
+              'Electron target: king-agent-apps/electron/package.json (nsis + portable)',
+              'Python spec: king-agent-apps/python-desktop/king_agent_desktop.spec'
+            ],
+            cmdLabel: 'Build signed Windows .exe installer',
+            cmd: 'cd king-agent-apps/electron\nnpm install\nnpm run dist:win'
+          },
+          macos: {
+            title: 'macOS Desktop — Universal Apple Silicon & Intel (.dmg)',
+            desc: 'Universal Electron desktop bundle configured with hidden-inset title bar support and macOS disk image packaging.',
+            points: [
+              'Package: king-agent-apps/dist/macos/KING-AGENT-mac-universal.dmg',
+              'App Bundle ID: com.kingagent.desktop',
+              'Supports both Electron desktop and Python pywebview runtime'
+            ],
+            cmdLabel: 'Build macOS .dmg on macOS',
+            cmd: 'cd king-agent-apps/electron\nnpm install\nnpm run dist:mac'
+          },
+          android: {
+            title: 'Android Mobile — Python Kivy Client & Buildozer (.apk)',
+            desc: 'Touch-friendly mobile client connecting directly to KING AGENT Guest Chat, Sign-In, and Account Creation APIs.',
+            points: [
+              'Package: king-agent-apps/dist/android/KING-AGENT-android-universal.apk',
+              'Android App ID: com.kingagent.kingagent (API 34, arm64-v8a / armeabi-v7a)',
+              'Source & Spec: king-agent-apps/python-mobile/main.py & buildozer.spec'
+            ],
+            cmdLabel: 'Compile signed Android APK with Buildozer',
+            cmd: 'cd king-agent-apps/python-mobile\npip install -r requirements.txt\nbuildozer android debug'
+          }
+        };
+
+        const tabs = document.querySelectorAll('[data-platform]');
+        const titleEl = document.getElementById('platform-title');
+        const descEl = document.getElementById('platform-desc');
+        const pointsEl = document.getElementById('platform-points');
+        const cmdLabelEl = document.getElementById('platform-cmd-label');
+        const cmdEl = document.getElementById('platform-cmd');
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            const key = tab.getAttribute('data-platform');
+            const item = platformData[key];
+            if (!item) return;
+            tabs.forEach(function (t) {
+              t.setAttribute('aria-selected', String(t === tab));
+            });
+            titleEl.textContent = item.title;
+            descEl.textContent = item.desc;
+            pointsEl.innerHTML = '';
+            item.points.forEach(function (pt) {
+              const li = document.createElement('li');
+              li.textContent = pt;
+              pointsEl.appendChild(li);
+            });
+            cmdLabelEl.textContent = item.cmdLabel;
+            cmdEl.textContent = item.cmd;
+          });
+        });
+
+        document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-copy-target');
+            const el = document.getElementById(id);
+            if (!el || !navigator.clipboard) return;
+            navigator.clipboard.writeText(el.textContent || '').then(function () {
+              const prev = btn.textContent;
+              btn.textContent = 'Copied';
+              setTimeout(function () {
+                btn.textContent = prev;
+              }, 1600);
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
