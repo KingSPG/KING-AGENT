@@ -62,7 +62,6 @@ import { normalizeBackgroundSettings } from '@/utils/backgroundSettings';
 import { isWallpaperRoute } from '@/utils/wallpaper';
 import { CelestialSky } from '@/components/CelestialSky';
 import { AppTabBar } from '@/components/AppTabBar';
-import { TopMenuBar } from '@/components/TopMenuBar';
 import { startNewChat, startNewWork } from '@/utils/appNavigation';
 import { CommandPalette } from '@/components/CommandPalette';
 import { LogoMark } from '@/components/LogoMark';
@@ -235,7 +234,6 @@ const ShellLayout: React.FC<ShellLayoutProps> = ({
       </a>
       <ElectronTitleBar />
       <CelestialSky />
-      <TopMenuBar />
       <div className='relative flex min-h-0 flex-1 overflow-hidden'>
         <Sidebar isOpen={sidebarOpen} onClose={onCloseSidebar} />
         <SidebarLayoutSpacer isOpen={sidebarOpen} compact={sidebarCompact} />
@@ -501,7 +499,7 @@ const AppContent: React.FC = () => {
   // Enable keyboard shortcuts
   useKeyboardShortcuts(shortcuts, hasWorkspaceAccess);
 
-  // Allow any shell control (Plugins link, TopMenuBar, Tab Bar) to open a
+  // Allow any shell control (Plugins link, Sidebar, Tab Bar) to open a
   // specific Settings tab without threading callbacks through every layer.
   React.useEffect(() => {
     const onOpenSettings = (event: Event) => {

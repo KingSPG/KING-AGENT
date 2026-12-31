@@ -29,19 +29,16 @@ import {
   Bot,
   Briefcase,
   ChartNoAxesCombined,
-  ChevronDown,
-  Crown,
   Ghost,
   Home,
   ListX,
-  LogIn,
   MessageSquare,
   CalendarDays,
   NotebookPen,
   Package,
+  PanelLeft,
   PanelRightClose,
   Plus,
-  Rocket,
   Server,
   Sparkles,
   SquareX,
@@ -54,11 +51,9 @@ import { useTabStore, AppTab } from '@/store/tabStore';
 import { useChatStore } from '@/store/chatStore';
 import { useWorkStore } from '@/store/workStore';
 import { useAuthStore } from '@/store/authStore';
-import { useGuestChatStore } from '@/store/guestChatStore';
+import { useAppStore } from '@/store/appStore';
 import { cn, isMac } from '@/utils';
 import { CelestialClock } from '@/components/CelestialClock';
-import { formatModelName } from '@/utils/modelNames';
-import { chatModelSelectionFromModel } from '@/utils/chatModelSelection';
 import {
   startIncognitoChat,
   startNewChat,
@@ -137,25 +132,11 @@ export const AppTabBar: React.FC = () => {
   const closeTabs = useTabStore(state => state.closeTabs);
   const sessions = useChatStore(state => state.sessions);
   const currentSession = useChatStore(state => state.currentSession);
-  const models = useChatStore(state => state.models);
-  const selectedModel = useChatStore(state => state.selectedModel);
-  const setSelectedModel = useChatStore(state => state.setSelectedModel);
-  const updateCurrentSessionModel = useChatStore(
-    state => state.updateCurrentSessionModel
-  );
   const workTasks = useWorkStore(state => state.tasks);
-  const { systemInfo, isAdmin, isAuthenticated, canUseWork, canUseStrands } =
-    useAuthStore();
-  const isGuest = systemInfo?.requiresAuth === true && !isAuthenticated;
-  const guestModels = useGuestChatStore(state => state.models);
-  const guestSelectedModel = useGuestChatStore(state => state.selectedModel);
-  const setGuestSelectedModel = useGuestChatStore(
-    state => state.setSelectedModel
-  );
-  const loadGuestModels = useGuestChatStore(state => state.loadModels);
-  const guestModelsLoaded = useGuestChatStore(state => state.modelsLoaded);
+  const { systemInfo, isAdmin, canUseWork, canUseStrands } = useAuthStore();
+  const sidebarOpen = useAppStore(state => state.sidebarOpen);
+  const toggleSidebar = useAppStore(state => state.toggleSidebar);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState<NewTabMenuPosition | null>(
     null
   );
@@ -163,7 +144,6 @@ export const AppTabBar: React.FC = () => {
     null
   );
   const menuRef = useRef<HTMLDivElement>(null);
-  const modelMenuRef = useRef<HTMLDivElement>(null);
   const newTabMenuRef = useRef<HTMLDivElement>(null);
   const newTabButtonRef = useRef<HTMLButtonElement>(null);
   const contextMenuRef = useRef<HTMLDivElement>(null);
@@ -186,12 +166,6 @@ export const AppTabBar: React.FC = () => {
   useEffect(() => {
     syncWithPath(location.pathname);
   }, [location.pathname, syncWithPath]);
-
-  useEffect(() => {
-    if (isGuest && !guestModelsLoaded) {
-      void loadGuestModels();
-    }
-  }, [guestModelsLoaded, isGuest, loadGuestModels]);
 
   useLayoutEffect(() => {
     const strip = stripRef.current;
@@ -264,18 +238,16 @@ export const AppTabBar: React.FC = () => {
   }, [closeTabs, navigate, showAdminWorkspace, systemInfo, tabAccess, tabs]);
 
   useEffect(() => {
-    if (!menuOpen && !contextMenu && !modelMenuOpen) return;
+    if (!menuOpen && !contextMenu) return;
     const onPointerDown = (event: MouseEvent) => {
       const target = event.target as Node;
       if (
         !menuRef.current?.contains(target) &&
         !newTabMenuRef.current?.contains(target) &&
-        !contextMenuRef.current?.contains(target) &&
-        !modelMenuRef.current?.contains(target)
+        !contextMenuRef.current?.contains(target)
       ) {
         setMenuOpen(false);
         setContextMenu(null);
-        setModelMenuOpen(false);
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -283,7 +255,6 @@ export const AppTabBar: React.FC = () => {
         if (menuOpen) newTabButtonRef.current?.focus();
         setMenuOpen(false);
         setContextMenu(null);
-        setModelMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', onPointerDown);
@@ -292,7 +263,7 @@ export const AppTabBar: React.FC = () => {
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [contextMenu, menuOpen, modelMenuOpen]);
+  }, [contextMenu, menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -582,44 +553,23 @@ export const AppTabBar: React.FC = () => {
     .filter(tab => tab.id !== 'home')
     .map(tab => tab.id);
 
-  const currentModelObj = models.find(m => m.name === selectedModel);
-  const guestActiveModelObj = guestModels.find(
-    m => m.name === guestSelectedModel
-  );
-  const currentModelDisplay = isGuest
-    ? guestActiveModelObj?.displayName ||
-      (guestSelectedModel ? formatModelName(guestSelectedModel) : 'KING AGENT')
-    : currentModelObj?.isPersona
-      ? currentModelObj.personaName || currentModelObj.name
-      : selectedModel
-        ? formatModelName(selectedModel)
-        : t('chat.model.select', 'Select model');
-
-  const handleQuickModelSelect = (modelName: string) => {
-    if (isGuest) {
-      setGuestSelectedModel(modelName);
-      setModelMenuOpen(false);
-      return;
-    }
-    const picked = models.find(m => m.name === modelName);
-    const selection = picked ? chatModelSelectionFromModel(picked) : null;
-    setSelectedModel(modelName);
-    if (currentSession) {
-      void updateCurrentSessionModel(
-        modelName,
-        selection?.providerType ?? null,
-        selection?.providerId ?? null
-      );
-    }
-    setModelMenuOpen(false);
-  };
-
   return (
     <div
       data-testid='app-tab-bar'
       data-app-tabbar=''
       className='relative z-20 flex h-11 flex-none items-center gap-2 border-b border-line bg-canvas px-2 sm:px-3'
     >
+      {!sidebarOpen && (
+        <button
+          type='button'
+          onClick={toggleSidebar}
+          aria-label={t('sidebar.expandSidebar', 'Open sidebar')}
+          title={t('sidebar.expandSidebar', 'Open sidebar')}
+          className='flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-interactive-hover hover:text-ink outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40'
+        >
+          <PanelLeft className='h-4 w-4 rtl:rotate-180' />
+        </button>
+      )}
       <div
         ref={stripRef}
         role='tablist'
@@ -848,153 +798,6 @@ export const AppTabBar: React.FC = () => {
           )}
       </div>
       <CelestialClock />
-
-      <div className='ms-auto flex shrink-0 items-center gap-2'>
-        <div className='relative hidden sm:block' ref={modelMenuRef}>
-          <button
-            type='button'
-            aria-expanded={modelMenuOpen}
-            aria-haspopup='listbox'
-            data-testid='topbar-model-selector'
-            onClick={() => setModelMenuOpen(open => !open)}
-            className='flex h-8 max-w-48 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-[12.5px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-raised outline-hidden whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary-500/40'
-          >
-            <Crown className='h-3.5 w-3.5 shrink-0 text-[#7C7BFF]' />
-            <span className='truncate'>{currentModelDisplay}</span>
-            <ChevronDown className='h-3.5 w-3.5 shrink-0 text-ink-subtle' />
-          </button>
-
-          {modelMenuOpen && (
-            <div
-              role='listbox'
-              aria-label={t('chat.model.select', 'Select model')}
-              className='fixed sm:absolute inset-e-0 top-full z-100 mt-1.5 max-h-72 w-64 overflow-y-auto rounded-xl border border-line bg-surface-overlay p-1 shadow-lv3 scrollbar-thin animate-fade-in motion-reduce:animate-none'
-            >
-              {isGuest ? (
-                guestModels.length === 0 ? (
-                  <div className='px-3 py-3 text-center text-xs text-ink-muted'>
-                    No guest models available right now.
-                  </div>
-                ) : (
-                  guestModels.map(model => {
-                    const active = model.name === guestSelectedModel;
-                    return (
-                      <button
-                        key={`${model.provider}:${model.name}`}
-                        type='button'
-                        role='option'
-                        aria-selected={active}
-                        onClick={() => handleQuickModelSelect(model.name)}
-                        className={cn(
-                          'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-[12.5px] transition-colors',
-                          active
-                            ? 'bg-primary-500/15 font-medium text-ink'
-                            : 'text-ink-muted hover:bg-interactive-hover hover:text-ink'
-                        )}
-                      >
-                        <Crown
-                          className={cn(
-                            'h-3.5 w-3.5 shrink-0',
-                            active ? 'text-[#7C7BFF]' : 'text-ink-subtle'
-                          )}
-                        />
-                        <span className='min-w-0 flex-1 truncate'>
-                          {model.displayName}
-                        </span>
-                      </button>
-                    );
-                  })
-                )
-              ) : models.length === 0 ? (
-                <div className='px-3 py-3 text-center text-xs text-ink-muted'>
-                  {t('chat.model.noModels', 'No models connected yet.')}
-                </div>
-              ) : (
-                models.slice(0, 40).map(model => {
-                  const label = model.isPersona
-                    ? model.personaName || model.name
-                    : formatModelName(model.name);
-                  const active = model.name === selectedModel;
-                  return (
-                    <button
-                      key={`${model.pluginId ?? model.agentId ?? 'default'}:${model.name}`}
-                      type='button'
-                      role='option'
-                      aria-selected={active}
-                      onClick={() => handleQuickModelSelect(model.name)}
-                      className={cn(
-                        'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-[12.5px] transition-colors',
-                        active
-                          ? 'bg-primary-500/15 font-medium text-ink'
-                          : 'text-ink-muted hover:bg-interactive-hover hover:text-ink'
-                      )}
-                    >
-                      <Crown
-                        className={cn(
-                          'h-3.5 w-3.5 shrink-0',
-                          active ? 'text-[#7C7BFF]' : 'text-ink-subtle'
-                        )}
-                      />
-                      <span className='min-w-0 flex-1 truncate'>{label}</span>
-                    </button>
-                  );
-                })
-              )}
-              <div className='mx-2 my-1 h-px bg-line' role='separator' />
-              <button
-                type='button'
-                onClick={() => {
-                  setModelMenuOpen(false);
-                  if (isGuest) {
-                    navigate('/login');
-                    return;
-                  }
-                  window.dispatchEvent(
-                    new CustomEvent('libre:open-settings', {
-                      detail: { tab: 'models' },
-                    })
-                  );
-                }}
-                className='flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-[#7C7BFF] transition-colors hover:bg-interactive-hover'
-              >
-                <span>
-                  {isGuest
-                    ? 'Sign in for all models…'
-                    : t('settings.tabs.model', 'Manage models…')}
-                </span>
-              </button>
-            </div>
-          )}
-        </div>
-
-        {isGuest ? (
-          <button
-            type='button'
-            data-testid='topbar-signin-button'
-            onClick={() => navigate('/login')}
-            className='flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#5B6CF9] to-[#7C3AED] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_2px_12px_rgba(99,102,241,0.35)] transition-all hover:brightness-110 active:scale-[0.98] outline-hidden whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary-400'
-          >
-            <LogIn className='h-3.5 w-3.5 shrink-0' />
-            <span>{t('auth.signIn', 'Sign in')}</span>
-          </button>
-        ) : (
-          <button
-            type='button'
-            data-testid='topbar-providers-button'
-            onClick={() =>
-              window.dispatchEvent(
-                new CustomEvent('libre:open-settings', {
-                  detail: { tab: 'plugins' },
-                })
-              )
-            }
-            className='flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#5B6CF9] to-[#7C3AED] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_2px_12px_rgba(99,102,241,0.35)] transition-all hover:brightness-110 active:scale-[0.98] outline-hidden whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary-400'
-          >
-            <Rocket className='h-3.5 w-3.5 shrink-0' />
-            <span>Providers</span>
-          </button>
-        )}
-      </div>
     </div>
   );
 };

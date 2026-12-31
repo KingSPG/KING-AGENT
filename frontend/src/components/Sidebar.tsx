@@ -99,8 +99,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const loadingWorkTasks = useWorkStore(state => state.loadingTasks);
   const workActionLoading = useWorkStore(state => state.actionLoading);
   const deleteWorkTask = useWorkStore(state => state.deleteTask);
-  const { user, isAdmin, isAuthenticated, systemInfo, setUser, canUseWork, canUseStrands } =
-    useAuthStore();
+  const {
+    user,
+    isAdmin,
+    isAuthenticated,
+    systemInfo,
+    setUser,
+    canUseWork,
+    canUseStrands,
+  } = useAuthStore();
   const isGuest = systemInfo?.requiresAuth === true && !isAuthenticated;
   const guestConversations = useGuestChatStore(state => state.conversations);
   const guestActiveConversationId = useGuestChatStore(
@@ -519,7 +526,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         data-testid='sidebar'
         data-app-sidebar=''
         className={cn(
-          'fixed inset-y-0 sm:top-8 inset-s-0 z-50 border-e border-line [box-shadow:none] transform transition-[width,transform,background-color] duration-200 ease-out motion-reduce:transition-none',
+          'fixed inset-y-0 inset-s-0 z-50 border-e border-line [box-shadow:none] transform transition-[width,transform,background-color] duration-200 ease-out motion-reduce:transition-none',
           sidebarCompact
             ? 'w-16'
             : 'w-[260px] max-sm:w-[calc(100vw-4.5rem)] max-sm:max-w-80',
@@ -559,7 +566,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               showWork={showWork}
               activeMode={isWorkRoute ? 'work' : isChatRoute ? 'chat' : null}
               selectedModel={isGuest ? guestSelectedModel : selectedModel}
-              modelCount={isGuest ? Math.max(1, guestModels.length) : models.length}
+              modelCount={
+                isGuest ? Math.max(1, guestModels.length) : models.length
+              }
               onToggleCompact={handleToggleSidebarCompact}
               onStartWork={handleStartWork}
               onCreateSession={handleCreateSession}
@@ -609,7 +618,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <p className='px-2 py-4 text-xs text-ink-subtle'>
                     {isGuest
                       ? 'Start chatting on the homepage. Your recent guest chats are saved in this browser.'
-                      : t('chat.session.noChats', 'No recent chats or tasks yet.')}
+                      : t(
+                          'chat.session.noChats',
+                          'No recent chats or tasks yet.'
+                        )}
                   </p>
                 ) : (
                   <div className='flex flex-col gap-0.5'>
